@@ -21,6 +21,8 @@ local.properties
 *.pth
 *.pth.*
 *.h5
+*.onnx.data
+archive/models/
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/

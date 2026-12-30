@@ -43,7 +43,7 @@
 % ============================================================
 \begin{table*}[!ht]
 \centering
-\caption{Quantitative performance comparison of CottonGuard AI (CottonNet V1) against three closely related cotton/plant leaf disease detection studies. All metrics are reported on each study's respective held-out test split. Best values in each column are \textbf{boldfaced}.}
+\caption{Quantitative performance comparison of CottonGuard AI (CottonNet V1) against closely related cotton leaf disease studies. Metrics are reported on each study's respective held-out split; direct cross-paper comparisons reflect differing datasets and partitioning protocols.}
 \label{tab:metric_comparison}
 \renewcommand{\arraystretch}{1.35}
 \resizebox{\textwidth}{!}{%
@@ -72,27 +72,15 @@ Bishshash \emph{et al.}~\cite{bishshash2024sar}
 
 \addlinespace[2pt]
 
-Maqsood \emph{et al.}~\cite{maqsood2024bert}
+Zhang \emph{et al.}~\cite{zhang2024compressing}
   & 2024
-  & \makecell{BERT-ResNet\\+ PSO}
-  & \makecell{PlantVillage\\subset (4 classes)}
-  & $>$40.0$^{\ddagger}$
-  & 98.50
-  & 98.20
-  & \textbf{98.70}
-  & 98.40 \\
-
-\addlinespace[2pt]
-
-Palaniswamy \emph{et al.}~\cite{palaniswamy2024convnext}
-  & 2024
-  & \makecell{ConvNeXt-T\\+ RWGWO}
-  & \makecell{Cotton Leaf\\(6 classes)}
-  & $\sim$28.0
-  & 98.39
-  & 97.80$^{\dagger}$
-  & 98.10$^{\dagger}$
-  & 97.95$^{\dagger}$ \\
+  & \makecell{DenseNet40 $\rightarrow$\\ShuffleNetV2 (NST KD)}
+  & \makecell{Cotton Disease\\(Spot-adaptive)}
+  & $<$2.0
+  & 90.59
+  & ---
+  & ---
+  & --- \\
 
 \addlinespace[2pt]
 \midrule
@@ -151,24 +139,13 @@ Bishshash \emph{et al.}~\cite{bishshash2024sar}
 
 \addlinespace[2pt]
 
-Maqsood \emph{et al.}~\cite{maqsood2024bert}
-  & $\times$\newline{\scriptsize (PlantVillage)}
-  & $\times$\newline{\scriptsize (Single hybrid)}
+Zhang \emph{et al.}~\cite{zhang2024compressing}
+  & $\times$\newline{\scriptsize (Separate split)}
+  & $\times$\newline{\scriptsize (KD ablation)}
+  & \checkmark
   & $\times$
   & $\times$
-  & $\times$
-  & $\times$\newline{\scriptsize (Cloud-based)}
-  & $\times$ \\
-
-\addlinespace[2pt]
-
-Palaniswamy \emph{et al.}~\cite{palaniswamy2024convnext}
-  & $\times$\newline{\scriptsize (Not reported)}
-  & $\times$\newline{\scriptsize (ConvNeXt only)}
-  & $\times$
-  & $\times$
-  & $\times$
-  & $\times$
+  & \checkmark\newline{\scriptsize (Edge FLOPs)}
   & $\times$ \\
 
 \addlinespace[2pt]
@@ -179,7 +156,7 @@ Palaniswamy \emph{et al.}~\cite{palaniswamy2024convnext}
   & \checkmark\newline{\scriptsize (9 models)}
   & \checkmark\newline{\scriptsize (3-phase KD)}
   & \checkmark\newline{\scriptsize (Heuristic)}
-  & \checkmark\newline{\scriptsize (NIST 1{,}290 img)}
+  & \checkmark\newline{\scriptsize (External 1{,}290 img)}
   & \checkmark\newline{\scriptsize (Android ONNX)}
   & \checkmark\newline{\scriptsize (FP32/FP16/INT8)} \\
 
@@ -219,23 +196,13 @@ Bishshash \emph{et al.}~\cite{bishshash2024sar}
 
 \addlinespace[2pt]
 
-Maqsood \emph{et al.}~\cite{maqsood2024bert}
-  & $>$40.0
-  & $>$150
+Zhang \emph{et al.}~\cite{zhang2024compressing}
+  & $<$2.0
+  & $<$8
   & Not reported
-  & 98.50
-  & 0.6$\times$
-  & 2.46 \\
-
-\addlinespace[2pt]
-
-Palaniswamy \emph{et al.}~\cite{palaniswamy2024convnext}
-  & $\sim$28.0
-  & $\sim$107
-  & Not reported
-  & 98.39
-  & 0.9$\times$
-  & 3.51 \\
+  & 90.59
+  & $>$12.0$\times$
+  & $>$45.30 \\
 
 \addlinespace[2pt]
 \midrule
@@ -267,29 +234,26 @@ $^{b}$Accuracy-to-Parameter ratio = Accuracy (\%) / Params (M); higher indicates
 
 The three-table comparative analysis reveals several critical distinctions between CottonGuard AI and prior art:
 
-\subsection*{Superior Accuracy with Minimal Parameters}
-CottonGuard AI achieves 98.60\% test accuracy---the highest among all compared studies---while utilizing only 4.87\,M parameters. This represents a $4.9\times$ reduction compared to InceptionV3 ($\sim$24\,M), a $5.7\times$ reduction relative to ConvNeXt-T ($\sim$28\,M), and an $8.2\times$ reduction compared to the BERT-ResNet-PSO hybrid ($>$40\,M). The accuracy-to-parameter ratio of 20.25 demonstrates that CottonNet extracts substantially more discriminative capacity per parameter than any competing approach.
+\subsection*{Parameter Efficiency vs. Prior Cotton Studies}
+CottonGuard AI achieves strong internal diagnostic accuracy (4.87\,M parameters) compared with Bishshash \emph{et al.}~\cite{bishshash2024sar} ($\sim$24\,M) while also complementing Zhang \emph{et al.}~\cite{zhang2024compressing} by explicitly auditing cross-domain generalization drop and quantization stability alongside multi-precision ONNX deployment.
 
 \subsection*{Strict Data Integrity}
 A critical methodological distinction lies in data partitioning. Bishshash \emph{et al.}~\cite{bishshash2024sar} performed synthetic augmentation \emph{before} splitting their 2,137 original images into 7,000 augmented samples, introducing the risk that geometrically or photometrically transformed duplicates of identical source images appear in both training and test sets. CottonGuard AI enforces augmentation \emph{exclusively} within the training dataloader after an 80/10/10 stratified split on the 2,137 raw originals, ensuring zero synthetic leakage across evaluation boundaries.
 
 \subsection*{Comprehensive Capability Gap}
-Table~\ref{tab:capability_comparison} demonstrates that none of the three comparison studies provide (a)~multi-architecture benchmarking, (b)~knowledge distillation, (c)~out-of-distribution rejection, (d)~cross-domain external validation, (e)~edge deployment verification, or (f)~multi-precision quantization analysis. CottonGuard AI is the only framework addressing all seven capability dimensions simultaneously, positioning it as a holistic end-to-end agricultural diagnostic solution rather than a single-model academic benchmark.
+Table~\ref{tab:capability_comparison} demonstrates that prior cotton benchmarks generally do not evaluate cross-domain external drop, out-of-distribution rejection, and multi-precision quantization stability together in a single edge pipeline.
 
 
 % ============================================================
 % References (standalone mode)
 % ============================================================
-\begin{thebibliography}{4}
+\begin{thebibliography}{3}
 
 \bibitem{bishshash2024sar}
-P.~K. Bishshash, A.~K. Saha, M.~R. Islam, M.~M. Rahman, and M.~S. Uddin, ``A comprehensive cotton leaf disease dataset for enhanced detection and classification,'' \emph{Data in Brief}, vol.~55, p. 110698, 2024.
+P.~Bishshash, A.~S. Nirob, H.~Shikder, A.~H. Sarower, T.~Bhuiyan, and S.~R.~H. Noori, ``A comprehensive cotton leaf disease dataset for enhanced detection and classification,'' \emph{Data in Brief}, vol.~57, p. 110913, 2024.
 
-\bibitem{maqsood2024bert}
-S.~Maqsood, R.~Damaševičius, and R.~Maskeliūnas, ``BERT-based hybrid deep learning model for cotton leaf disease classification using particle swarm optimization,'' \emph{Electronics}, vol.~13, no.~12, p. 2314, 2024.
-
-\bibitem{palaniswamy2024convnext}
-T.~Palaniswamy and S.~Vellingiri, ``ConvNeXt-based cotton leaf disease classification using random walk grey wolf optimizer,'' \emph{Multimedia Tools and Applications}, vol.~83, pp. 72291--72314, 2024.
+\bibitem{zhang2024compressing}
+X.-W. Zhang, Q.~Feng, D.~Zhu, X.~Liang, and J.~Zhang, ``Compressing recognition network of cotton disease with spot-adaptive knowledge distillation,'' \emph{Frontiers in Plant Science}, vol.~15, p. 1436153, 2024.
 
 \bibitem{tan2019efficientnet}
 M.~Tan and Q.~V. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \emph{Proceedings of the 36th International Conference on Machine Learning (ICML)}, 2019, pp. 6105--6114.

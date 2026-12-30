@@ -176,18 +176,18 @@ The repository includes a production-grade native Android mobile client:
 │   ├── app.js                      # Client inference and visualization logic
 │   └── test_leaves/                # Real field test leaf images
 ├── docs/images/                    # Publication figures, latency charts & banners
+├── notebooks/
+│   └── cotton-leaf-disease-nist (3).ipynb  # Main training, ablation, 3-seed & external eval notebook
+├── paper/
+│   ├── main.tex                    # IEEEtran LaTeX manuscript
+│   ├── references.bib              # Verified BibTeX references
+│   └── comparison_table.tex        # Standalone comparative benchmark tables
+├── archive/                        # Archived reports, legacy scripts & historical logs
 ├── cottonnet_model.py              # PyTorch CottonNet architecture implementation
 ├── inference_engine.py             # Inference pipeline with OOD Gatekeeper & Grad-CAM
-├── export_onnx.py                  # PyTorch to ONNX (FP32, FP16, INT8) exporter
+├── export_onnx.py                  # PyTorch to ONNX (FP32 & Static QDQ INT8) exporter
 ├── server.py                       # Production Flask REST API (/predict, /predict_explain)
-├── benchmark_pipeline.py           # Multi-precision latency and agreement benchmarking
-├── external_validation.py          # Zero-shot cross-domain audit against NIST dataset
-├── CottonCare_V2_Research_Training.ipynb  # Primary training and 9-model benchmark notebook
-├── cotton-leaf-disease-nist.ipynb  # NIST cross-domain evaluation notebook
-├── RESEARCH_PAPER_DRAFT.md         # Full journal manuscript (10,900+ words, 8 sections)
-├── main.tex                        # Formatted IEEEtran LaTeX manuscript for Overleaf
-├── references.bib                  # 34 complete BibTeX reference entries
-└── FINAL_EXPERIMENT_RESULTS.csv    # Raw empirical benchmark metrics
+└── benchmark_pipeline.py           # Multi-precision latency and agreement benchmarking
 ```
 
 ---

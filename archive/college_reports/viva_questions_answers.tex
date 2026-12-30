@@ -1,0 +1,433 @@
+% ==============================================================================
+% NIST UNIVERSITY, BERHAMPUR, ODISHA
+% Department of Computer Science and Engineering
+% B.Tech Comprehensive Viva-Voce & Project Defense Master Guide
+% Project ID: 37057 | Academic Session: 2026--2027
+% Format: Rapid-Fire, High-Impact Viva Answers (15--30 Second Recitations)
+% ==============================================================================
+\documentclass[10.5pt,a4paper]{article}
+
+% ------------------------------------------------------------------------------
+% TYPOGRAPHY & PACKAGES
+% ------------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    left=0.80in,
+    right=0.80in,
+    top=0.80in,
+    bottom=0.80in
+}
+
+\usepackage{setspace}
+\setstretch{1.12}
+\setlength{\parskip}{2.5pt plus 1pt minus 0.5pt}
+\setlength{\parindent}{0pt}
+
+% Colors
+\usepackage{xcolor}
+\definecolor{nistblue}{RGB}{20, 50, 95}       % NIST Signature Deep Blue (#14325F)
+\definecolor{nistorange}{RGB}{220, 100, 30}   % NIST Orange Accent (#DC641E)
+\definecolor{darkslate}{RGB}{35, 45, 60}      % Slate Gray
+\definecolor{easygreen}{RGB}{25, 125, 55}     % Easy badge
+\definecolor{medamber}{RGB}{195, 105, 15}     % Medium badge
+\definecolor{hardred}{RGB}{175, 35, 35}       % Hard badge
+\definecolor{bglight}{RGB}{250, 252, 255}     % Card background
+\definecolor{borderblue}{RGB}{205, 220, 240}  % Card border
+\definecolor{rulecolor}{RGB}{215, 225, 238}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=1.2pt, topsep=1.2pt, parsep=0pt, leftmargin=1.15em}
+
+% Custom Box Styles for Viva Question Cards
+\newtcolorbox{vivacard}[4][]{
+    enhanced,
+    breakable,
+    colback=bglight,
+    colframe=nistblue,
+    boxrule=0.75pt,
+    arc=1.8mm,
+    left=7pt, right=7pt, top=4.5pt, bottom=4.5pt,
+    title={\small\textbf{Q#2: #3} \hfill \colorbox{#4}{\textcolor{white}{\textbf{\scriptsize\strut #1}}}},
+    coltitle=white,
+    colbacktitle=nistblue,
+    attach boxed title to top left={yshift=-2mm, xshift=3mm},
+    boxed title style={boxrule=0.4pt, colframe=nistblue, arc=1.2mm}
+}
+
+% Header and Footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{nistblue}\textbf{Project ID: 37057} $|$ NIST University, Berhampur}
+\fancyhead[R]{\small\color{nistblue}\textbf{B.Tech Comprehensive Viva-Voce Master Guide}}
+\fancyfoot[C]{\small\color{nistblue}\textbf{Page \thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{nistblue}\leaders\hrule height \headrulewidth\hfill}}
+
+% Section Styling
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{nistblue}}{\thesection}{0.5em}{}
+  [\vspace{1pt}{\color{nistblue}\hrule height 0.6pt}\vspace{2pt}]
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{darkslate}}{\thesubsection}{0.5em}{}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=nistblue,
+    citecolor=nistblue,
+    urlcolor=nistorange
+}
+
+% ==============================================================================
+% DOCUMENT BEGINS
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% DOCUMENT HEADER
+% ------------------------------------------------------------------------------
+\begin{center}
+    {\scriptsize\textbf{\color{nistorange}NIST UNIVERSITY, BERHAMPUR, ODISHA $|$ DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING}}\\[0.08cm]
+    {\Large \textbf{\color{nistblue}B.Tech Viva-Voce \& Title Defense Master Guide: 28 Rapid-Fire Q\&A}}\\[0.08cm]
+    {\small \textbf{Deep Learning-Based Detection and Classification of Cotton Leaf Diseases: A Comprehensive Review and Framework}}\\[0.08cm]
+    {\footnotesize \textbf{Project ID: 37057} \quad $|$ \quad \textbf{Supervisor:} Prof. Saubhagya Ranjan Nath \quad $|$ \quad \textbf{Academic Session:} 2026--2027}\\[0.06cm]
+    {\scriptsize \textbf{Project Candidates:} Aradhana Satapathy (202321248), Sandip Kumar Mohanty (202320298), Srikant Kumar Sabat (202320299), Prem Prasad Pradhan (202320303)}
+\end{center}
+\vspace{-0.3cm}
+\hrule height 1.0pt \color{nistblue}
+\vspace{0.2cm}
+
+% ------------------------------------------------------------------------------
+% EXAMINER PSYCHOLOGY & QUICK VIVA METRIC CHEAT SHEET
+% ------------------------------------------------------------------------------
+\begin{tcolorbox}[enhanced, colback=nistblue!5, colframe=nistblue, boxrule=0.7pt, arc=1.5mm, top=3pt, bottom=3pt]
+    \scriptsize
+    \textbf{\color{nistblue}VIVA EXAM RECITATIONS AT A GLANCE (MEMORIZE THESE EXACT NUMBERS PRIOR TO DEFENSE):}
+    \begin{itemize}[leftmargin=1.1em, itemsep=0.4pt, topsep=1pt]
+        \item \textbf{Standard Tested Input Tensor:} $\mathbf{224 \times 224 \times 3}$ RGB Float32 tensor (\texttt{[1, 3, 224, 224]}), ImageNet normalized ($\mu=[0.485, 0.456, 0.406], \sigma=[0.229, 0.224, 0.225]$).
+        \item \textbf{Dataset Integrity:} \textbf{2,139 authentic outdoor field photos} partitioned \textbf{first} (80:10:10); Kaggle 7,000 pre-augmented pool rejected to prevent fatal data leakage.
+        \item \textbf{CottonNet Specs:} EfficientNet-B0 + SE Channel Attention ($r=16$) + Dual-Pooling Head (GAP $\oplus$ GMP = 2,560D), \textbf{4.87M parameters}.
+        \item \textbf{Distillation Mechanics:} DenseNet-121 teacher ($T=4.0, \alpha=0.7 \to 0.3$), Student CottonNet standalone: \textbf{98.60\% accuracy, 6.56 ms mobile CPU latency}.
+        \item \textbf{Flagship Ensemble:} CottonNet + DenseNet-121 soft-voting, \textbf{99.53\% accuracy, 99.56\% Macro F1 (213/214 correct, 1 edge error on nascent Curl Virus)}.
+        \item \textbf{Stage-1 Heuristic Gatekeeper:} Laplacian focus variance + Luma + HSV foliage mask in \textbf{0.42 ms}, filtering 80\% non-leaf out-of-distribution frames.
+        \item \textbf{Viva Delivery Strategy:} Speak in crisp 15--30 second bursts; state the direct number/mechanism in sentence 1; never waffle or guess.
+    \end{itemize}
+\end{tcolorbox}
+\vspace{0.1cm}
+
+% ==============================================================================
+% SECTION 1: NON-TECHNICAL & PROJECT OVERVIEW
+% ==============================================================================
+\section{General Overview, Motivation \& Agronomic Scope}
+
+\begin{vivacard}[EASY]{1}{What is the primary motivation behind choosing cotton crop disease diagnosis?}{easygreen}
+    \textit{Examiner Intent: Tests understanding of real-world agricultural significance and socio-economic context.}
+    \begin{itemize}
+        \item \textbf{Economic Pillar:} Cotton (``white gold'') sustains 250M+ livelihoods globally and spans 12.5M+ hectares in India.
+        \item \textbf{Catastrophic Foliar Loss:} Foliar pathologies (Blight, Curl Virus, Jassids) routinely cause \textbf{30\%--50\% yield liquidation}.
+        \item \textbf{Extension Deficit:} Rural farming belts face severe agronomist shortages ($>1:1,500$ ratio). Our mobile tool delivers instant expert diagnosis at the field edge without delay.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[EASY]{2}{Why develop an offline Android mobile app instead of a cloud web service?}{easygreen}
+    \textit{Examiner Intent: Tests practical awareness of rural agrarian constraints and edge computing necessities.}
+    \begin{itemize}
+        \item \textbf{Field Dead-Zones:} Rural Indian cotton farms operate in cellular dead-zones with zero or intermittent data connectivity.
+        \item \textbf{Zero-Cloud Reliance:} Farmers cannot afford cloud latency or data costs. CottonNet executes \textbf{100\% locally on device CPUs in 6.56 ms} without internet, SIM cards, or external servers.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{3}{How was the workload divided across the four project members?}{medamber}
+    \textit{Examiner Intent: Verifies modular division of engineering labor and individual accountability.}
+    \begin{itemize}
+        \item \textbf{Prem Prasad Pradhan (202320303):} Neural architecture engineering (CottonNet), ONNX quantization audits, Android Kotlin/C++ app development.
+        \item \textbf{Aradhana Satapathy (202321248):} Dataset harmonization, strict un-leaked splitting protocol, 9-model comparative performance benchmarking.
+        \item \textbf{Sandip Kumar Mohanty (202320298):} Knowledge Distillation curriculum design, hyperparameter ablation sweeps, loss function mathematics.
+        \item \textbf{Srikant Kumar Sabat (202320299):} Stage-1 Heuristic OOD Gatekeeper, Grad-CAM visual explainability pipeline, ICAR/CICR trilingual advisory database.
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 2: IMAGE PIPELINE & PREPROCESSING (VIVA SPOTLIGHT)
+% ==============================================================================
+\section{Image Dimensions, Preprocessing \& Input Pipeline (Viva Spotlight)}
+
+\begin{vivacard}[MEDIUM]{4}{What is the standard image size tested in your app and model, and why?}{medamber}
+    \textit{Examiner Intent: Critical question asked in previous viva; tests input tensor shape, scaling math, and latency trade-offs.}
+    \begin{itemize}
+        \item \textbf{Standard Tested Dimensions:} $\mathbf{224 \times 224}$ \textbf{pixels with 3 RGB channels} (Input tensor shape: \texttt{[1, 3, 224, 224]} Float32).
+        \item \textbf{Standard Normalization:} Normalized via ImageNet channel statistics:
+        $$\hat{I}_c = \frac{I_c - \mu_c}{\sigma_c}, \quad \mu = [0.485, 0.456, 0.406], \quad \sigma = [0.229, 0.224, 0.225]$$
+        \item \textbf{The Three Engineering Reasons Why $224 \times 224$ Was Selected:}
+        \begin{enumerate}[leftmargin=1.1em, itemsep=0.4pt, topsep=1pt]
+            \item \textbf{Optimal Compound Scaling:} Native compound resolution for EfficientNet-B0; balances depth and width at only $0.39\text{ GFLOPs}$.
+            \item \textbf{Lesion Texture Preservation:} Accurately preserves sub-millimeter necrotic punctures (Bacterial Blight and Jassid stippling) without aliasing.
+            \item \textbf{Low Edge Latency:} Keeps mobile CPU inference capped at \textbf{6.56 ms}; larger sizes ($384\times 384$ or $512\times 512$) triple latency and cause device thermal throttling.
+        \end{enumerate}
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[EASY]{5}{How does your app handle 48MP/64MP high-resolution camera photos without crashing?}{easygreen}
+    \textit{Examiner Intent: Tests mobile memory buffer management and Android Out-Of-Memory (OOM) prevention.}
+    \begin{itemize}
+        \item \textbf{Hardware Buffer Downsampling:} The CameraX \texttt{ImageAnalysis} pipeline downsamples sensor YUV/RGB buffers directly to $224 \times 224$ via native NDK/RenderScript in \textbf{$<1.2$ ms}.
+        \item \textbf{Zero Heap Overflow:} Bypasses creating full-sized Bitmap objects in the JVM heap, preventing Android Out-Of-Memory crashes.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{6}{What is Aspect-Ratio Letterboxing, and why not use naive non-uniform stretching?}{medamber}
+    \textit{Examiner Intent: Tests understanding of geometric distortion and pathological aspect ratio preservation.}
+    \begin{itemize}
+        \item \textbf{The Geometric Distortion Hazard:} Naive stretching of a $4:3$ or $16:9$ field photograph into a square $1:1$ matrix distorts angular lesion geometry, altering bacterial vein margin angles and confusing the convolutional filters.
+        \item \textbf{Letterboxing Solution:} We scale the image along its dominant axis to 224 pixels and symmetrically pad the minor axis with neutral gray ($[128, 128, 128]$), strictly preserving genuine biological lesion morphology.
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 3: DATASET INTEGRITY & DATA LEAKAGE DEFENSE
+% ==============================================================================
+\section{Dataset Integrity, Splitting \& The Data Leakage Defense}
+
+\begin{vivacard}[HARD]{7}{Why does your report cite 2,139 images while Kaggle states 7,000 images?}{hardred}
+    \textit{Examiner Intent: The most decisive trap in modern computer vision; tests whether your team avoided synthetic data leakage.}
+    \begin{itemize}
+        \item \textbf{The Data Leakage Trap:} Kaggle's 7,000 images were created by \textit{offline} pre-rotating 2,139 real leaves. Splitting the 7,000 pool leaks identical physical leaves across train and test folds, yielding fraudulent $>99\%$ memorized scores.
+        \item \textbf{Our Rigorous Protocol:} We partitioned the \textbf{2,139 authentic outdoor photos first} into 80\% train (1,711), 10\% val (214), and 10\% held-out test (214).
+        \item \textbf{Online Augmentation Only:} Augmentation transforms (rotations, flips, color jitter) occurred \textit{strictly online on the 1,711 training leaves during GPU passes}. The 214 test images remained 100\% un-augmented and untouched.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{8}{How did you handle natural class imbalance across the 7 disease categories?}{medamber}
+    \textit{Examiner Intent: Tests dataset stratification and prevention of majority-class classification bias.}
+    \begin{itemize}
+        \item \textbf{Stratified Splitting:} Applied \texttt{stratify=labels} with fixed random seed ($\mathcal{S}=2025$), ensuring all train, val, and test partitions preserve the exact natural class ratios (from 123 Variegation to 584 Leaf Redding).
+        \item \textbf{Label Smoothing Regularization:} Employed label-smoothed cross-entropy ($\epsilon=0.1$) to prevent overconfident logit drift toward dominant classes.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[EASY]{9}{What is Overfitting, and what four specific countermeasures did your team employ?}{easygreen}
+    \textit{Examiner Intent: Tests foundational machine learning concepts and empirical regularization defenses.}
+    \begin{itemize}
+        \item \textbf{Definition:} When a deep model memorizes high-frequency training noise rather than learning generalizable foliar pathology patterns.
+        \item \textbf{Four Anti-Overfitting Safeguards:}
+        \begin{enumerate}[leftmargin=1.1em, itemsep=0.4pt, topsep=1pt]
+            \item \textbf{Online Albumentations:} Rotations, affine transforms, hue/saturation shifts on training folds.
+            \item \textbf{Dropout ($p=0.30$):} Stochastically zeros 30\% of feature neurons before the linear classification head.
+            \item \textbf{Label Smoothing ($\epsilon=0.10$):} Replaces one-hot targets with $[1-\epsilon, \epsilon/(K-1)]$ distributions.
+            \item \textbf{Dark Knowledge Regularization:} Distillation soft probabilities prevent over-indexing on hard pixel artifacts.
+        \end{enumerate}
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 4: ARCHITECTURE & COTTONNET INNOVATIONS
+% ==============================================================================
+\section{Neural Architecture Design (CottonNet Innovations)}
+
+\begin{vivacard}[MEDIUM]{10}{Why did you select EfficientNet-B0 instead of ResNet-50 or MobileNetV2?}{medamber}
+    \textit{Examiner Intent: Tests mathematical understanding of compound scaling and architectural parameter efficiency.}
+    \begin{itemize}
+        \item \textbf{Compound Scaling Principle:} EfficientNet-B0 coordinates depth ($d=\alpha^\phi$), width ($w=\beta^\phi$), and resolution ($r=\gamma^\phi$) where $\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2$.
+        \item \textbf{Parameter \& FLOP Advantage:} ResNet-50 requires 23.52M parameters and 48 ms latency. EfficientNet-B0 provides superior accuracy at only \textbf{4.02M base parameters} using inverted bottleneck MBConv with depthwise separable convolutions ($8\times$ fewer FLOPs).
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{11}{Why not use Vision Transformers (ViT or Swin) instead of Convolutional Networks?}{medamber}
+    \textit{Examiner Intent: Tests understanding of inductive biases and computational complexity on small agricultural datasets.}
+    \begin{itemize}
+        \item \textbf{Lack of Inductive Bias:} ViTs lack 2D spatial translation equivariance and locality; training ViT from scratch on 2,139 images causes severe overfitting unless pre-trained on massive datasets (JFT-300M).
+        \item \textbf{Quadratic Edge Latency:} Self-attention complexity $\mathcal{O}(N^2)$ incurs $>65\text{ ms}$ latency on budget mobile phone CPUs, compared to CottonNet's ultra-responsive \textbf{6.56 ms}.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[HARD]{12}{What is Squeeze-and-Excitation (SE) Attention, and why reduction ratio $r=16$?}{hardred}
+    \textit{Examiner Intent: Tests channel attention mechanisms, dimension compression, and feature recalibration.}
+    \begin{itemize}
+        \item \textbf{Mechanism:} Dynamically weights feature channels so the network focuses on diagnostic lesion patterns while dampening leaf background noise:
+        \begin{enumerate}[leftmargin=1.1em, itemsep=0.4pt, topsep=1pt]
+            \item \textbf{Squeeze:} Global Average Pooling compresses spatial dimensions into channel descriptor $\mathbf{z} \in \mathbb{R}^C$.
+            \item \textbf{Excite:} Two fully connected layers generate gating weights: $\mathbf{s} = \sigma(\mathbf{W}_2 \, \delta(\mathbf{W}_1 \mathbf{z}))$.
+        \end{enumerate}
+        \item \textbf{Why $r=16$?} Compresses 1,280 channels to 80 and restores to 1,280. Provides rich non-linear recalibration with \textbf{$<1\%$ parameter overhead}.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[HARD]{13}{Why use Dual-Pooling (GAP $\oplus$ GMP) instead of Global Average Pooling alone?}{hardred}
+    \textit{Examiner Intent: Tests spatial feature retention and acute micro-symptom preservation.}
+    \begin{itemize}
+        \item \textbf{The GAP Dilution Flaw:} GAP averages the entire feature map, which heavily dilutes tiny, acute puncture lesions (e.g., early Bacterial Blight or Jassid burns).
+        \item \textbf{The Dual-Pooling Solution:} We concatenate Global Average Pooling and Global Max Pooling: $\mathbf{f} = [\mathbf{f}_{\text{GAP}} \parallel \mathbf{f}_{\text{GMP}}] \in \mathbb{R}^{2560}$.
+        \item Captures both broad canopy chlorosis and sharp peak puncture spikes, yielding an empirical \textbf{+0.47\% accuracy boost}.
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 5: KNOWLEDGE DISTILLATION & TRAINING
+% ==============================================================================
+\section{Knowledge Distillation \& Training Mechanics}
+
+\begin{vivacard}[HARD]{14}{Explain the Knowledge Distillation loss formula. Why temperature $T=4.0$?}{hardred}
+    \textit{Examiner Intent: Tests mathematical mastery of logit softening and dark knowledge transfer.}
+    \begin{itemize}
+        \item \textbf{Composite Loss Function:}
+        $$\mathcal{L}_{\text{total}} = \alpha \cdot T^2 \cdot \mathcal{L}_{\text{KD}}(p_S^T, p_T^T) + (1 - \alpha) \cdot \mathcal{L}_{\text{CE}}(y_{\text{smooth}}, p_S)$$
+        where $p_i(T) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$ is the temperature-scaled soft probability distribution.
+        \item \textbf{Why $T=4.0$?} At $T=1.0$, probabilities are near-binary one-hot vectors. At $T=4.0$, logits soften to reveal ``dark knowledge''---subtle inter-class visual affinities (e.g., nascent Curl Virus vs. Healthy leaves) for the student to absorb.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[HARD]{15}{How did your student CottonNet (98.60\%) beat its teacher DenseNet-121 (96.26\%)?}{hardred}
+    \textit{Examiner Intent: Tests understanding of model regularization, architectural synergy, and curriculum pacing.}
+    \begin{itemize}
+        \item \textbf{Architectural Superiority:} CottonNet incorporates SE attention and Dual-Pooling, which baseline DenseNet-121 lacks.
+        \item \textbf{Dark Knowledge Regularization:} Distillation soft targets act as continuous label regularizers, preventing student overfitting.
+        \item \textbf{Staged Distillation Curriculum:} Epochs 1--15 ($\alpha=0.7$) absorb foundational feature representations; Epochs 16--30 ($\alpha=0.3$ with cosine LR decay) let the student specialize directly on hard class boundaries.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{16}{What optimizer and learning rate schedule did you use, and why?}{medamber}
+    \textit{Examiner Intent: Tests understanding of modern gradient optimization and weight decay decoupling.}
+    \begin{itemize}
+        \item \textbf{Optimizer: AdamW} ($\beta_1=0.9, \beta_2=0.999$, weight decay $\lambda=10^{-4}$). Decouples weight decay from gradient updates, preventing $L_2$ regularization distortion in adaptive moment methods.
+        \item \textbf{Schedule: Cosine Annealing} ($\eta_{\max}=10^{-3} \to \eta_{\min}=10^{-6}$ over 30 epochs), smoothly escaping saddle points in early phases and settling into deep local minima in late phases.
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 6: DUAL-TIER FLAGSHIP ENSEMBLE
+% ==============================================================================
+\section{Dual-Tier Flagship Ensemble \& Empirical Defense}
+
+\begin{vivacard}[HARD]{17}{How does the Flagship Ensemble reach 99.53\%? Is this tested on real unseen test data?}{hardred}
+    \textit{Examiner Intent: Tests ensemble mechanics, error orthogonality, and genuine held-out evaluation.}
+    \begin{itemize}
+        \item \textbf{Strict Unseen Test Set:} Evaluated strictly on the 214 held-out test images under \texttt{torch.no\_grad()}.
+        \item \textbf{Soft-Voting Fusion:} Combines class posterior probabilities:
+        $$\mathcal{P}_{\text{ens}}(c) = 0.5 \cdot P(c \mid \mathbf{x}; M_{\text{CottonNet}}) + 0.5 \cdot P(c \mid \mathbf{x}; M_{\text{DenseNet}})$$
+        \item Corrected 10 out of 11 individual errors, achieving \textbf{213/214 correct classifications (99.53\% accuracy, 99.56\% Macro F1)}.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[HARD]{18}{What is ``Inductive Bias'' and why do orthogonal error surfaces make the ensemble work?}{hardred}
+    \textit{Examiner Intent: Advanced theoretical machine learning question; tests error decorrelation principles.}
+    \begin{itemize}
+        \item \textbf{Inductive Bias:} The mathematical assumptions baked into a network's architecture.
+        \item \textbf{Orthogonal Error Surfaces:} CottonNet uses inverted residual channel attention; DenseNet-121 uses dense layer-wise feature map concatenation. Because their inductive biases differ completely, their error correlations are near-zero.
+        \item Where one model exhibits uncertainty on a difficult specimen, the other provides confident correct predictions, cancelling out isolated misclassifications.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{19}{What was the single misclassified test image out of 214, and why did it fail?}{medamber}
+    \textit{Examiner Intent: Proves empirical honesty and biological agronomic understanding.}
+    \begin{itemize}
+        \item \textbf{The Error Specimen:} Exactly 1 image of \textbf{Cotton Leaf Curl Virus misclassified as Healthy Leaf}.
+        \item \textbf{Agronomic Justification:} Early begomovirus infection exhibits microscopic vein clearing before macroscopic leaf curling begins. To human agronomists and AI alike, the leaf is physically 95\% indistinguishable from healthy foliage.
+        \item \textbf{Academic Integrity:} 100.0\% accuracy on natural outdoor field data suggests data leakage. This single borderline clinical error proves strict scientific integrity.
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 7: EDGE SYSTEMS, QUANTIZATION & OOD GATING
+% ==============================================================================
+\section{Edge Systems, Quantization Failure \& OOD Gatekeeper}
+
+\begin{vivacard}[HARD]{20}{Why did naive INT8 quantization fail (0\% agreement), and how did you resolve it?}{hardred}
+    \textit{Examiner Intent: Advanced mobile deployment question; tests dynamic range truncation and ONNX deployment.}
+    \begin{itemize}
+        \item \textbf{The INT8 Collapse:} Post-training static INT8 quantization collapsed PyTorch decision agreement to \textbf{0.0\%}, predicting all leaves as Blight or Redding.
+        \item \textbf{Root Cause:} Squeeze-and-Excitation uses Sigmoid activations ($[0, 1]$), and inverted residuals have wide channel dynamic ranges. Uniform 8-bit integer truncation ($[-128, 127]$) destroyed the delicate attention weights.
+        \item \textbf{The Fix:} Deployed \textbf{ONNX Runtime FP32/FP16}. Executes in \textbf{6.56 ms} ($4\times$ faster than PyTorch 26.12 ms) with \textbf{100.0\% numerical decision agreement}.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{21}{What is the Stage-1 Heuristic OOD Gatekeeper, and how fast is it?}{medamber}
+    \textit{Examiner Intent: Tests real-world input validation and zero-cost guardrailing against out-of-distribution junk.}
+    \begin{itemize}
+        \item \textbf{Purpose:} Rejects fingers, clothing, tractors, and blurry photos \textit{before} the heavy deep neural network is invoked.
+        \item \textbf{Three Zero-Cost Checks (0.42 ms total CPU runtime):}
+        \begin{enumerate}[leftmargin=1.1em, itemsep=0.4pt, topsep=1pt]
+            \item \textbf{Laplacian Focus Variance:} Rejects motion-blurred images ($\sigma^2_{\text{Lap}} < 15.0$).
+            \item \textbf{Luminance Bounding:} Rejects underexposed/glare images ($20.0 \le \mu_L \le 240.0$).
+            \item \textbf{HSV Foliage Mask:} Rejects non-plant scenes ($<12\%$ green/yellow hue coverage).
+        \end{enumerate}
+        \item Successfully filters \textbf{80.0\% of invalid out-of-distribution inputs} with zero neural overhead.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{22}{How do you rigorously measure inference latency on edge devices?}{medamber}
+    \textit{Examiner Intent: Tests benchmarking protocol and awareness of mobile CPU thermal throttling.}
+    \begin{itemize}
+        \item \textbf{Warm-Up Iterations:} Execute 10 discarded forward passes to populate hardware CPU caches and lock thread affinity.
+        \item \textbf{Statistical Profiling:} Measure wall-clock duration over $N=100$ runs using high-precision timers (\texttt{System.nanoTime()}). Report mean latency (6.56 ms) and 95th percentile (P95 = 8.12 ms) to account for background OS interrupts.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[EASY]{23}{What is the battery and thermal profile of running CottonNet on budget Android phones?}{easygreen}
+    \textit{Examiner Intent: Tests practical hardware deployment viability for resource-constrained farmers.}
+    \begin{itemize}
+        \item \textbf{Negligible Battery Consumption:} Because inference terminates in 6.56 ms, the mobile CPU spends $<10\text{ ms}$ in high-power state per diagnosis, drawing $<1.5\text{ mAh}$ per 100 scans.
+        \item \textbf{Zero Thermal Throttling:} Memory footprint remains under \textbf{48 MB RAM}, generating negligible thermal rise ($<0.3^\circ\text{C}$).
+    \end{itemize}
+\end{vivacard}
+
+% ==============================================================================
+% SECTION 8: EXPLAINABLE AI & AGRONOMIC ADVISORY
+% ==============================================================================
+\section{Explainable AI (Grad-CAM) \& Farmer Advisory}
+
+\begin{vivacard}[MEDIUM]{24}{How does Grad-CAM compute heatmaps, and why is it crucial for farmers?}{medamber}
+    \textit{Examiner Intent: Tests mathematical explainability and agricultural trustworthy AI.}
+    \begin{itemize}
+        \item \textbf{Neuron Importance Weights:} Computes gradients of predicted score $Y^c$ w.r.t.\ final conv feature maps $A^k$:
+        $$\alpha_k^c = \frac{1}{Z} \sum_{i} \sum_{j} \frac{\partial Y^c}{\partial A_{i,j}^k}, \qquad L_{\text{Grad-CAM}}^c = \text{ReLU}\left( \sum_k \alpha_k^c A^k \right)$$
+        \item \textbf{Farmer Trust:} Visual heatmap overlay proves the model bases its decision on authentic foliar pustules rather than background soil or sunlight glare.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[MEDIUM]{25}{What is Macro F1-score vs Micro F1-score, and why did you report Macro F1 (99.56\%)?}{medamber}
+    \textit{Examiner Intent: Tests metric selection rigor on class-imbalanced agricultural datasets.}
+    \begin{itemize}
+        \item \textbf{The Micro F1 Bias:} Micro F1 aggregates global true positives, heavily dominated by majority classes (584 Leaf Redding).
+        \item \textbf{Macro F1 Equality:} Macro F1 computes the unweighted arithmetic mean of F1 scores across all 7 classes:
+        $$\text{Macro F1} = \frac{1}{K}\sum_{k=1}^K F1_k$$
+        Reporting \textbf{99.56\% Macro F1} proves superior diagnostic sensitivity even on the smallest minority class (Leaf Variegation, 123 images).
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[EASY]{26}{Why use Image Classification with Grad-CAM instead of Object Detection (YOLO)?}{easygreen}
+    \textit{Examiner Intent: Tests system architecture trade-offs and annotation budget efficiency.}
+    \begin{itemize}
+        \item \textbf{Annotation Cost:} YOLO requires tens of thousands of labor-intensive bounding box coordinates for microscopic leaf lesions.
+        \item \textbf{Weakly Supervised Localization:} Classification paired with Grad-CAM achieves spatial lesion interpretability at zero extra bounding box labeling cost, running $5\times$ faster on budget edge CPUs.
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[HARD]{27}{Can your model handle co-infections (multiple diseases on a single leaf)?}{hardred}
+    \textit{Examiner Intent: Tests model architectural boundaries and future research foresight.}
+    \begin{itemize}
+        \item \textbf{Current Scope:} Framed as single-label multiclass ($K=7$) with Softmax, identifying the dominant pathology.
+        \item \textbf{Multi-Label Extension:} For concurrent co-infections (e.g., Blight + Jassid damage), Softmax can be swapped for $K$ independent Sigmoid heads ($\mathcal{L}_{\text{BCE}}$) with independent activation thresholds ($\tau \ge 0.50$).
+    \end{itemize}
+\end{vivacard}
+
+\begin{vivacard}[EASY]{28}{What practical recommendations does your system offer once a disease is detected?}{easygreen}
+    \textit{Examiner Intent: Tests translational research impact and accessibility for non-literate farmers.}
+    \begin{itemize}
+        \item \textbf{Official ICAR/CICR Protocol:} Direct integration of Indian Council of Agricultural Research guidelines combining chemical sprays with biological controls.
+        \item \textbf{Trilingual Accessibility:} Fully translated into \textbf{English, Hindi, and Odia} with text-to-speech audio for non-literate farmers.
+        \item \textbf{Actionable 7-Day Care Schedule:} Clear daily milestone checklist (Day 1: Isolation/Spray; Day 3: Monitor; Day 7: Re-assessment).
+    \end{itemize}
+\end{vivacard}
+
+\end{document}

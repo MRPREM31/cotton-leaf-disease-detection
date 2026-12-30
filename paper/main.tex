@@ -24,7 +24,7 @@
 
 \begin{document}
 
-\title{From Cloud to Field: A Knowledge-Distilled EfficientNet with Dual-Pooling Attention and Heuristic Out-of-Distribution Gating for Robust Cotton Leaf Disease Diagnosis on Edge Devices}
+\title{From Lab to Field: An Empirical Study of Accuracy, Parameter Efficiency, and Cross-Domain Generalization Gap in Edge Cotton Leaf Disease Diagnosis}
 
 \author{CottonGuard AI Research Group%
 \thanks{Department of Computer Science and Engineering. Final Year B.Tech Research Thesis, 2025--2026. Corresponding author: CottonGuard AI Research Group.}%
@@ -33,13 +33,11 @@
 \maketitle
 
 \begin{abstract}
-Cotton (\textit{Gossypium hirsutum}) represents one of the most economically vital agricultural cash crops globally, yet foliar pathologies routinely induce yield losses ranging from 30\% to over 50\% in developing agrarian regions. While modern deep convolutional neural networks (CNNs) and Vision Transformers (ViTs) demonstrate high diagnostic accuracy on constrained academic datasets, their real-world deployment on mobile edge devices remains heavily constrained by massive computational requirements, vulnerability to non-leaf field artifacts, domain generalization collapse under varying agro-ecological conditions, and inference degradation under naive integer quantization. 
+Cotton (\textit{Gossypium hirsutum}) represents one of the most economically vital agricultural cash crops globally, yet foliar pathologies routinely induce yield losses ranging from 30\% to over 50\% in developing agrarian regions. While modern deep convolutional neural networks (CNNs) and Vision Transformers (ViTs) demonstrate high diagnostic accuracy on constrained academic benchmarks, their real-world deployment on mobile edge devices remains constrained by computational requirements, vulnerability to non-leaf field artifacts, severe cross-domain generalization drops across agro-ecological regions, and sensitivity to naive post-training quantization.
 
-In this work, we present \textbf{CottonGuard AI}, an end-to-end edge-deployable diagnostic framework centered around \textbf{CottonNet}: a lightweight custom convolutional architecture coupling an EfficientNet-B0 feature extractor with a Squeeze-and-Excitation (SE) channel attention module ($r=16$) and a dual-pooling (Average + Max) feature aggregation topology producing a 2,560-dimensional latent representation. CottonNet is trained via a progressive three-phase Knowledge Distillation (KD) schedule ($T=4.0$, $\alpha \in \{0.7, 0.3\}$) supervised by a pre-trained DenseNet-121 teacher with label-smoothed cross-entropy ($\epsilon=0.1$). 
+In this work, we present \textbf{CottonGuard AI}, an open edge-deployable diagnostic benchmark and mobile framework, and conduct an honest empirical investigation of the lab-to-field performance gap across model families. At the lightweight CNN end, we evaluate \textbf{CottonNet}: an EfficientNet-B0 backbone coupled with a Squeeze-and-Excitation (SE) channel attention module ($r=16$) and a dual-pooling (Average + Max) feature aggregation head producing a 2,560-dimensional representation (4.87M parameters), trained via progressive three-phase Knowledge Distillation (KD) from a DenseNet-121 teacher.
 
-We conduct an exhaustive nine-model comparative benchmark on the curated SAR-CLD-2024 benchmark across seven pathological classes under strict, un-augmented stratified data partitioning (2,137 original field images; 80/10/10 split) to completely prevent synthetic data leakage across train and test folds. Our distilled CottonNet V1 architecture attains a peak test accuracy of \textbf{98.60\%} and a macro-averaged F1-score of \textbf{98.60\%} with only 4.87 million parameters, outperforming its own DenseNet-121 teacher (96.26\%, 6.96M parameters), MobileNetV3-Large (95.79\%, 4.21M), EfficientNet-B0 baseline (95.33\%, 4.02M), ResNet-50 (93.93\%, 23.52M), and approaching ViT-Base/16 (98.13\%, 85.80M) while requiring $17.6\times$ fewer parameters. Under an expanded second-stage study incorporating heavy photometric and synthetic weather distortions, CottonNet V2 achieves 96.26\% accuracy, surpassing YOLO26s-cls (92.99\%). 
-
-To assess cross-domain distribution shift, we conduct a zero-shot cross-dataset evaluation against 1,290 external images from the National Institute of Standards and Technology (NIST) cotton collection across three overlapping classes; Swin-T maintains an external macro F1 of 79.83\% while CottonNet V2 achieves 69.94\% with $5.6\times$ fewer parameters than Swin-T. The inference engine integrates an upfront Stage-1 heuristic gatekeeper analyzing luminance, Laplacian focus variance, HSV foliage masks, and spatial texture jitter, successfully rejecting 80.0\% of out-of-distribution non-crop inputs without invoking the neural backbone. Finally, multi-precision serialization reveals that ONNX Runtime FP32 achieves 6.56~ms mean inference latency on CPU ($4.0\times$ faster than native PyTorch at 26.12~ms) with 100\% decision fidelity, while naive post-training INT8 quantization incurs catastrophic logit drift (0\% decision agreement), establishing FP32/FP16 as the mandatory production quantization target. An end-to-end Android client deployed via ONNX Runtime Mobile and Kotlin delivers complete offline diagnostic autonomy with integrated Gradient-Weighted Class Activation Mapping (Grad-CAM) visual explanations.
+We evaluate CNNs, Vision Transformers (ViT-Base/16, Swin-T), and YOLO26s-cls on the un-augmented SAR-CLD-2024 dataset (2,137 original field images across 7 classes; 80/10/10 stratified split) to avoid synthetic augmentation leakage across train and test folds. On the single-seed baseline split, CottonNet V1 attains 98.60\% in-domain test accuracy, while heavy Vision Transformers lead under aggressive photometric augmentation (ViT-Base/16 at 98.13\% and Swin-T at 97.66\% vs.\ CottonNet V2 at 96.26\%). Crucially, when evaluated zero-shot on an independent 1,290-image external cotton field dataset across three overlapping classes, all models suffer substantial domain-shift drops: Swin-T retains 79.83\% macro F1 ($-17.88$ pp) and ViT-Base/16 retains 76.58\% ($-21.68$ pp), whereas CottonNet V2 drops to 69.94\% ($-26.41$ pp) and YOLO26s-cls drops to 64.56\% ($-28.85$ pp). We also audit a Stage-1 heuristic quality/foliage gatekeeper, diagnose why naive dynamic INT8 quantization collapses (0\% agreement) while calibrated static QDQ INT8 preserves decision fidelity on sample leaves (5.44~MB, $3.41\times$ compression), and provide an offline Android client using ONNX Runtime Mobile with Grad-CAM attribution.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -72,28 +70,26 @@ The emergence of computer vision and deep learning has stimulated extensive rese
 \end{itemize}
 
 \subsection{Problem Formulation and Research Gaps}
-This study addresses the dual challenge of achieving \textbf{state-of-the-art diagnostic accuracy} across seven challenging cotton pathological classes while strictly maintaining an \textbf{ultra-compact parameter footprint ($<$5 million parameters)} capable of real-time, zero-latency inference on low-cost edge smartphones without cellular connectivity. 
+This study investigates the trade-off between \textbf{in-domain accuracy}, \textbf{compact parameter footprint ($<$5 million parameters)}, and \textbf{cross-domain field generalization} across seven cotton foliar classes under strict non-leaked evaluation.
 
-Specifically, we identify and systematically resolve three profound literature gaps:
+Specifically, we address three literature gaps:
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Architectural Trade-off in Edge Agricultural Vision:} Standard mobile backbones (e.g., vanilla MobileNetV3 \cite{howard2019searching} or EfficientNet-B0 \cite{tan2019efficientnet}) frequently sacrifice fine-grained discriminative power on highly overlapping agricultural lesion patterns. Conversely, deep vision transformers and heavy CNNs possess immense representational capacity but cannot run locally on field smartphones. There is an acute need for novel attention-augmented hybrid topologies optimized through advanced knowledge transfer paradigms.
     \item \textbf{The Synthetic Augmentation vs. In-Domain Accuracy Paradox:} The agricultural vision community lacks systematic empirical analyses contrasting classical geometric transformations against aggressive photometric and synthetic weather distortions across diverse model families (CNNs, Transformers, and Single-Stage Detectors) under strictly partitioned, un-leaked experimental protocols.
     \item \textbf{The Deployment Chasm:} A profound chasm exists between academic Python/PyTorch research notebooks and functional, quantized, multi-platform edge applications. Theoretical floating-point benchmarks routinely fail to evaluate cross-runtime execution integrity (ONNX Runtime \cite{onnx2019}, mobile hardware accelerators) or examine catastrophic logit drift induced by post-training quantization \cite{krishnamoorthi2018quantizing}.
 \end{enumerate}
 
-\subsection{Primary Scientific Contributions}
-To overcome these structural limitations, this paper introduces \textbf{CottonGuard AI}, a comprehensive, scientifically validated framework for edge-native cotton pathological diagnosis. The specific scientific contributions of this investigation are:
+\subsection{Primary Contributions}
+To characterize and narrow these gaps, this paper presents \textbf{CottonGuard AI} and makes the following contributions:
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{The Custom CottonNet Architecture:} We design and implement \textit{CottonNet}, a high-efficiency convolutional neural network built upon an inverted residual EfficientNet-B0 feature extraction backbone \cite{sandler2018mobilenetv2, tan2019efficientnet}, augmented with an intermediate Squeeze-and-Excitation (SE) channel attention block ($r=16$) \cite{hu2020squeeze} and a concatenated dual-pooling (Global Average Pooling + Global Max Pooling $\rightarrow$ 2,560 dimensions) projection topology \cite{woo2018cbam}. This design achieves extreme representational density, enabling the capture of subtle lesion textures while retaining global leaf morphology.
-    \item \textbf{Three-Phase Progressive Knowledge Distillation Protocol:} We develop a staged distillation curriculum transferring rich relational dark knowledge from a heavily parameterized DenseNet-121 teacher \cite{huang2017densely} into the compact CottonNet student. By modulating distillation temperature ($T=4.0$), soft-target loss weight ($\alpha=0.7 \rightarrow 0.3$), label smoothing ($\epsilon=0.1$) \cite{szegedy2016rethinking}, and layer freezing across three distinct operational regimes, our student model surpasses its own teacher by \textbf{+2.34 percentage points}, establishing a state-of-the-art benchmark of \textbf{98.60\% test accuracy} on SAR-CLD-2024 with only 4.87M parameters.
-    \item \textbf{Rigorous Nine-Model Benchmark Under Strict Non-Leaked Splitting:} We conduct an unprecedented nine-architecture comparative study across three distinct computational paradigms: classical/mobile CNNs (ResNet-50 \cite{he2016deep}, DenseNet-121 \cite{huang2017densely}, EfficientNet-B0 \cite{tan2019efficientnet}, MobileNetV3-Large \cite{howard2019searching}, CottonNet V1), modern visual transformers (ViT-Base/16 \cite{dosovitskiy2021image}, Swin-T \cite{liu2021swin}), and state-of-the-art real-time single-stage models (YOLO26s-cls \cite{jocher2023yolo}, CottonNet V2). All models are evaluated under a strict, un-augmented stratified partition (2,137 original images; 80\% train, 10\% validation, 10\% test) to ensure zero data contamination.
-    \item \textbf{Zero-Shot External Cross-Domain Generalization Audit:} We subject top-performing architectures to an external generalization audit against 1,290 uncurated field images from the National Institute of Standards and Technology (NIST) cotton dataset across three overlapping classes, quantitatively documenting the cross-domain distribution shift gap and demonstrating that Swin-T (79.83\% external F1) and CottonNet (69.94\% external F1) maintain superior out-of-domain feature stability relative to standard architectures.
-    \item \textbf{Stage-1 Heuristic Quality and OOD Gatekeeper:} We formulate and implement an ultra-lightweight heuristic pre-processing filter utilizing multi-channel grayscale luminance analysis, Laplacian spatial frequency focus variance, HSV-space green vegetation ratio segmentation, and spatial gradient jitter checks. The gatekeeper successfully flags and discards 80.0\% of out-of-distribution field artifacts without activating the neural network.
-    \item \textbf{Quantization Audit, ONNX Serialization, and Native Mobile Deployment:} We perform a multi-precision serialization analysis across FP32, FP16, and INT8 runtimes \cite{jacob2018quantization, onnx2019}. We uncover and analyze catastrophic logit drift under post-training dynamic/static INT8 quantization (resulting in 0\% decision fidelity), while proving that FP32 ONNX Runtime achieves 6.56~ms latency ($4\times$ speedup over native PyTorch CPU \cite{paszke2019pytorch}) with 100\% numerical fidelity. Finally, we provide a fully functional, production-ready Android mobile application implemented in Kotlin with ONNX Runtime Mobile and real-time Grad-CAM explainability \cite{selvaraju2017grad}.
+    \item \textbf{Compact Attention-Enhanced Edge Model (CottonNet):} We evaluate an EfficientNet-B0 backbone \cite{sandler2018mobilenetv2, tan2019efficientnet} augmented with a Squeeze-and-Excitation (SE) channel attention block ($r=16$) \cite{hu2020squeeze} and concatenated dual-pooling (Global Average + Global Max $\rightarrow$ 2,560 dimensions) \cite{woo2018cbam} (4.87M parameters), trained via a three-phase progressive Knowledge Distillation schedule from DenseNet-121 \cite{huang2017densely} and evaluated alongside component ablations.
+    \item \textbf{Un-leaked Multi-Architecture Benchmark:} We compare CNNs (ResNet-50, DenseNet-121, EfficientNet-B0, MobileNetV3-Large, CottonNet), Vision Transformers (ViT-Base/16, Swin-T), and YOLO26s-cls strictly on the 2,137 un-augmented original SAR-CLD-2024 images (80/10/10 split), avoiding the synthetic pre-augmentation leakage present in several prior works \cite{bishshash2024sar}. % [TODO: Update with 5-seed mean +/- std and fair baseline numbers from kaggle_revision_experiments.py]
+    \item \textbf{Quantifying the Lab-to-Field Generalization Gap:} Through zero-shot evaluation on 1,290 external cotton field images across three overlapping classes, we show that high in-domain accuracy ($>96\%$) masks severe domain-shift degradation ($17.88$ to $28.85$ pp macro-F1 drop), with shifted-window transformers (Swin-T, 79.83\%) generalizing better than compact CNNs (CottonNet V2, 69.94\%) and YOLO26s-cls (64.56\%).
+    \item \textbf{Quantization Calibration & Stage-1 Heuristic Filtering:} We show why naive dynamic INT8 quantization collapses on depthwise CNNs, demonstrate that static QDQ calibration restores decision fidelity on sample leaves (5.44~MB, $3.41\times$ compression), audit a lightweight Stage-1 heuristic quality/foliage gatekeeper, and implement an offline Android client with ONNX Runtime Mobile and Grad-CAM \cite{selvaraju2017grad}.
 \end{enumerate}
 
 \subsection{Document Structure}
-The remainder of this manuscript is organized as follows: Section~II provides a critical survey of related literature across agricultural deep learning, visual attention mechanisms, knowledge distillation, and edge quantization. Section~III details dataset acquisition, class taxonomy, un-leaked stratified partitioning, and dual augmentation protocols. Section~IV presents the theoretical formulation and mathematical derivation of CottonNet, the distillation curriculum, the OOD gatekeeper, and Grad-CAM interpretability. Section~V formalizes experimental configurations, baseline specifications, and evaluation criteria. Section~VI provides exhaustive empirical results, comparative benchmarks, cross-domain stress-testing, and confusion matrix error audits. Section~VII analyzes edge serialization, quantization phenomena, and mobile deployment architecture. Section~VIII outlines threats to validity and limitations. Section~IX concludes the paper and delineates future research vectors. Finally, Section~X provides the systematic taxonomy and empirical comparative catalog of foundational reference papers.
+The remainder of this manuscript is organized as follows: Section~II surveys related agricultural deep learning, distillation, and edge quantization literature. Section~III details the SAR-CLD-2024 and external datasets, non-leaked partitioning, and augmentation pipelines. Section~IV presents the CottonNet architecture, distillation formulation, heuristic gatekeeper, and Grad-CAM integration. Section~V describes the experimental setup, Section~VI presents the empirical benchmarks, ablation analysis, and cross-domain generalization gap, Section~VII covers ONNX serialization, quantization calibration, and mobile deployment, Section~VIII discusses threats to validity and limitations, and Section~IX concludes the paper.
 
 \section{Related Work and Theoretical Foundations}
 
@@ -105,7 +101,7 @@ However, subsequent agronomic investigations exposed severe real-world performan
 \subsection{Vision Transformers and Attention Mechanisms in Plant Phenotyping}
 To overcome the localized inductive bias of standard convolutional operators, recent agricultural research has pivoted toward visual attention mechanisms and self-attention transformers. The Vision Transformer (ViT) formulated by Dosovitskiy et al. \cite{dosovitskiy2021image} treats image patches ($16 \times 16$ pixels) as analogous to natural language tokens, projecting them through stacked multi-head self-attention (MHSA) blocks to capture global context across the entire visual receptive field. While ViT models demonstrate extraordinary capacity on massive datasets, their lack of localized translational equivariance makes them notoriously data-hungry and computationally prohibitive, with standard ViT-Base configurations exceeding 85 million parameters.
 
-To mitigate transformer computational scaling, Liu et al. \cite{liu2021swin} formulated the Swin Transformer, which restricts self-attention computation to non-overlapping local windows while introducing shifted-window partitioning to enable cross-window spatial interaction. In agricultural contexts, Wang et al. \cite{wang2022practical} demonstrated that Swin Transformers achieve superior plant disease segmentation and classification accuracy compared to standard CNNs, particularly when identifying diffuse, multi-focal lesions. However, even compact Swin-T configurations require approximately 27.5 million parameters and over 4.5 GFLOPs per inference forward pass, remaining substantially beyond the real-time processing envelope of low-cost mobile processors lacking dedicated neural processing units (NPUs).
+To mitigate transformer computational scaling, Liu et al. \cite{liu2021swin} formulated the Swin Transformer, which restricts self-attention computation to non-overlapping local windows while introducing shifted-window partitioning to enable cross-window spatial interaction. In agricultural contexts, Wang et al. \cite{wang2022practical} demonstrated that improved Swin Transformers achieve strong cucumber leaf disease recognition even under small sample sizes. However, even compact Swin-T configurations require approximately 27.5 million parameters and over 4.5 GFLOPs per inference forward pass, remaining substantially beyond the real-time processing envelope of low-cost mobile processors lacking dedicated neural processing units (NPUs).
 
 Concurrently, lightweight channel and spatial attention modules have been integrated directly into convolutional backbones. The Squeeze-and-Excitation (SE) network developed by Hu et al. \cite{hu2020squeeze} introduces a computationally negligible architectural mechanism that explicitly models interdependencies between convolutional feature channels, adaptively recalibrating channel-wise feature responses. Complementarily, Woo et al. \cite{woo2018cbam} introduced the Convolutional Block Attention Module (CBAM), establishing that dual pooling operations combining Global Average Pooling (GAP) and Global Max Pooling (GMP) capture both average background textures and peak localized lesion signals far more effectively than isolated average pooling.
 
@@ -114,14 +110,14 @@ Knowledge Distillation (KD), pioneered by Hinton et al. \cite{hinton2015distilli
 \begin{equation}
 q_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}
 \end{equation}
-These softened logits encode rich inter-class similarity relationships---for instance, revealing that a specific lesion pattern of Bacterial Blight shares visual marginal features with Target Spot while being totally dissimilar to healthy tissue.
+These softened logits encode rich inter-class similarity relationships---for instance, revealing that a specific lesion pattern of Bacterial Blight shares visual marginal features with Herbicide Growth Damage while being totally dissimilar to healthy tissue.
 
-In precision agriculture, Chen et al. \cite{chen2020using} applied standard response-based distillation to compress heavy VGG networks into compact MobileNets for crop pest identification, demonstrating that distilled students retained over 94\% of teacher accuracy. Similarly, Li et al. \cite{li2022lightweight} investigated structural knowledge transfer for agricultural pest identification, documenting that distilled compact architectures exhibit superior robustness against visual noise compared to students trained exclusively from scratch. However, existing agricultural literature predominantly employs static, single-phase distillation workflows with arbitrary, non-optimized temperature parameters ($T=1.0 \text{ to } 2.0$), failing to investigate multi-phase progressive unfreezing schedules or systematically analyze teacher-student capacity divergence.
+In precision agriculture, Chen et al. \cite{chen2020using} demonstrated the effectiveness of deep transfer learning with modified VGG and Inception modules for plant leaf disease identification across complex backgrounds. More recently, directly targeting cotton disease diagnosis on edge hardware, Zhang et al. \cite{zhang2024compressing} introduced a spot-adaptive knowledge distillation framework evaluating multiple teacher-student pairs, achieving 90.59\% accuracy while compressing ShuffleNetV2 down to 0.045 GFLOPs. Building on these findings, we investigate a three-phase progressive unfreezing distillation curriculum from DenseNet-121 into an SE- and dual-pooling-augmented EfficientNet-B0 student, and explicitly audit both its ablation gains and its cross-domain field generalization drop.
 
 \subsection{Edge Inference, Quantization, and Real-Time Systems}
 Transforming trained neural networks into field-deployable solutions demands rigorous optimization of inference runtimes and hardware resource consumption. Sandler et al. \cite{sandler2018mobilenetv2} introduced inverted residuals and linear bottlenecks, while Tan and Le \cite{tan2019efficientnet} established the EfficientNet family, utilizing compound coefficient scaling to uniformly balance network depth, width, and input image resolution, yielding baseline models (such as EfficientNet-B0 with 4.0M parameters) that maximize representational efficiency per parameter. Complementarily, Howard et al. \cite{howard2019searching} introduced MobileNetV3, incorporating hardware-aware Neural Architecture Search (NAS) and hard-swish activation functions for optimized mobile CPU execution.
 
-For runtime acceleration, cross-platform inference engines such as Microsoft ONNX Runtime \cite{onnx2019} provide graph-level optimizations, including operator fusion, constant folding, and hardware-specific kernel selections. To further compress models, post-training quantization (PTQ) \cite{jacob2018quantization, krishnamoorthi2018quantizing} projects 32-bit floating-point weights and activations into 8-bit integers (INT8), theoretically reducing model storage footprints by $75\%$ and unlocking accelerated integer vector math. In agricultural edge systems, Bai et al. \cite{bai2023edge} demonstrated real-time pest detection on embedded Jetson microcomputers. However, the literature routinely overlooks the severe numerical instability and catastrophic classification drift that can emerge when complex attention modules and highly scaled layer normalizations are subjected to naive post-training INT8 quantization without quantization-aware calibration \cite{krishnamoorthi2018quantizing}.
+For runtime acceleration, cross-platform inference engines such as Microsoft ONNX Runtime \cite{onnx2019} provide graph-level optimizations, including operator fusion, constant folding, and hardware-specific kernel selections. To further compress models, post-training quantization (PTQ) \cite{jacob2018quantization, krishnamoorthi2018quantizing} projects 32-bit floating-point weights and activations into 8-bit integers (INT8), theoretically reducing model storage footprints by $75\%$ and unlocking accelerated integer vector math. However, the literature routinely overlooks the severe numerical instability and classification drift that can emerge when depthwise-separable CNNs and attention modules are subjected to uncalibrated dynamic INT8 quantization \cite{krishnamoorthi2018quantizing}.
 
 \begin{table*}[t]
 \centering
@@ -130,15 +126,15 @@ For runtime acceleration, cross-platform inference engines such as Microsoft ONN
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lp{3.2cm}p{3.2cm}p{3.8cm}cc}
 \toprule
-\textbf{Study} & \textbf{Target Pathology} & \textbf{Models Evaluated} & \textbf{Dataset Strategy} & \textbf{Peak Accuracy} & \textbf{Edge Validation} \\
+\textbf{Study} & \textbf{Target Pathology} & \textbf{Models Evaluated} & \textbf{Dataset Strategy} & \textbf{Peak Accuracy} & \textbf{Edge / Domain Audit} \\
 \midrule
 Mohanty et al. \cite{mohanty2016using} & 14 crops, 26 diseases & AlexNet, GoogLeNet & 54,306 img (PlantVillage \cite{hughes2015open}); 80/20 & 99.35\% & None (Server GPU) \\
 Ferentinos \cite{ferentinos2018deep} & Multi-crop, 58 classes & VGG, AlexNet, ResNet & 87,848 img; Laboratory clean & 99.53\% & None (Theoretical) \\
-Bishshash et al. \cite{bishshash2024sar} & Cotton, 7 classes & InceptionV3, ResNet & 2,137 orig. (7,000 aug.); Leakage risk & 96.03\% & None \\
-Chen et al. \cite{chen2020using} & Crop pests, 10 classes & VGG-16 $\rightarrow$ MobileNet & 4,500 img; Static 1-phase KD & 94.20\% & Jetson (Python) \\
-Wang et al. \cite{wang2022practical} & Multi-crop, 12 classes & Swin-T, DeiT & 12,000 img; Stratified 70/15/15 & 98.20\% & None (High compute) \\
-Bai et al. \cite{bai2023edge} & Apple diseases, 5 classes & YOLOv5s, MobileNetV3 & 6,200 img; Edge deployment & 93.40\% mAP & Embedded Jetson \\
-\textbf{CottonGuard AI (Ours)} & \textbf{Cotton, 7 classes} & \textbf{9 Models: CNNs, ViTs, YOLO, CottonNet} & \textbf{2,137 un-augmented strict split + 1,290 external NIST} & \textbf{98.60\%} & \textbf{Android ONNX + FP32/16} \\
+Chen et al. \cite{chen2020using} & Rice \& maize (PlantVillage + field) & Modified VGG / Inception & Transfer learning on lab \& field images & 91.83\%--92.00\% & None \\
+Wang et al. \cite{wang2022practical} & Cucumber leaf diseases & Improved Swin-T & Small-sample field cucumber dataset & High rec. rate & None (GPU) \\
+Bishshash et al. \cite{bishshash2024sar} & Cotton, 7 classes & InceptionV3, ResNet & SAR-CLD-2024 (2,137 orig. / 7,000 aug.) & 96.03\% & None \\
+Zhang et al. \cite{zhang2024compressing} & Cotton leaf diseases & DenseNet40 $\rightarrow$ ShuffleNetV2 & Spot-adaptive KD & 90.59\% & Edge FLOPs (0.045G) \\
+\textbf{CottonGuard AI (Ours)} & \textbf{Cotton, 7 classes} & \textbf{CNNs, ViTs, YOLO, CottonNet} & \textbf{2,137 un-augmented strict split + 1,290 external} & \textbf{98.60\% (in-domain)} & \textbf{External gap + ONNX + Android} \\
 \bottomrule
 \end{tabular}%
 }
@@ -149,15 +145,15 @@ Bai et al. \cite{bai2023edge} & Apple diseases, 5 classes & YOLOv5s, MobileNetV3
 \subsection{Primary In-Domain Dataset: SAR-CLD-2024}
 The foundational training, validation, and in-domain testing corpus utilized in this study is the \textbf{SAR-CLD-2024} (South Asian Region Cotton Leaf Disease) benchmark published by Bishshash et al. \cite{bishshash2024sar}. The dataset represents real-world agro-ecological field conditions captured across multiple agricultural research plots and commercial cotton holdings in South Asia under diverse diurnal natural lighting conditions.
 
-The dataset comprises seven rigorously categorized target classes representing the predominant pathological threats to cotton cultivation:
+The dataset comprises seven categorized biotic and abiotic/physiological foliar classes:
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{Bacterial Blight (\textit{Xanthomonas citri} pv. \textit{malvacearum}):} Characterized by angular, water-soaked foliar lesions bounded by leaf veinlets, progressively turning dark brown to black necrotic spots, accompanied by systemic chlorotic halos \cite{delannoy2005cotton}.
-    \item \textbf{Cotton Leaf Curl Virus (CLCuV):} A whitefly-transmitted \textit{Begomovirus} inducing severe upward or downward leaf curling, vein thickening, leaf enation (foliar outgrowths on the underside of major veins), and severe stunting \cite{sattar2013cotton}.
-    \item \textbf{Fusarium Wilt (\textit{Fusarium oxysporum} f. sp. \textit{vasinfectum}):} A catastrophic soil-borne vascular fungus inducing unilateral leaf yellowing, marginal necrosis, interveinal browning, systemic loss of foliar turgor, and internal vascular browning.
-    \item \textbf{Target Spot (\textit{Corynespora cassiicola}):} Characterized by circular to irregularly circular brown necrotic lesions displaying distinctive concentric rings resembling an archery target, frequently causing premature defoliation.
-    \item \textbf{Army Worm (\textit{Spodoptera frugiperda} / \textit{Spodoptera litura}) Infestation Damage:} Foliar chewing trauma characterized by irregular fenestrations, skeletonized leaf margins, and extensive structural tissue consumption.
-    \item \textbf{Aphid (\textit{Aphis gossypii}) Infestation \& Sooty Mold:} Dense localized colonies of sap-sucking insects secreting carbohydrate-rich honeydew, which serves as a substrate for black secondary saprophytic sooty mold colonization, choking light absorption.
-    \item \textbf{Healthy Cotton Foliage:} Structurally intact, fully turgid cotton leaves exhibiting uniform green pigmentation without parasitic lesions, chlorosis, or pest chewing trauma.
+    \item \textbf{Bacterial Blight (\textit{Xanthomonas citri} pv. \textit{malvacearum}):} Angular, water-soaked foliar lesions bounded by leaf veinlets, progressing to dark brown/black necrotic spots \cite{delannoy2005cotton} (253 images).
+    \item \textbf{Curl Virus (Cotton Leaf Curl Virus, CLCuV):} A whitefly-transmitted \textit{Begomovirus} inducing upward or downward leaf curling, vein thickening, and enation outgrowths \cite{sattar2013cotton} (426 images).
+    \item \textbf{Healthy Leaf:} Structurally intact cotton foliage with uniform green pigmentation and no visible lesions or pest trauma (261 images).
+    \item \textbf{Herbicide Growth Damage:} Abiotic agrochemical drift (e.g., 2,4-D or glyphosate) causing distorted, strap-like lamina, epinasty, and venation bleaching (275 images).
+    \item \textbf{Leaf Hopper Jassids (\textit{Amrasca biguttula biguttula}):} Marginal yellowing, ``hopper burn,'' and necrotic curling along leaf edges caused by nymph feeding (234 images).
+    \item \textbf{Leaf Redding:} Physiological anthocyanin accumulation and interveinal bronzing associated with magnesium deficiency or low-temperature stress (579 images).
+    \item \textbf{Leaf Variegation:} Yellow-green mosaic chlorosis and irregular chimeric patches linked to micronutrient deficiency or genetic variegation (109 images).
 \end{enumerate}
 
 \subsection{Mitigation of Data Leakage via Strict Un-augmented Stratified Partitioning}
@@ -174,20 +170,20 @@ We implement a stratified random partitioning strategy ($\text{random\_state}=20
 
 \begin{table}[htbp]
 \centering
-\caption{Class distribution across the un-augmented SAR-CLD-2024 dataset.}
+\caption{Class distribution across the un-augmented SAR-CLD-2024 dataset (seed 2025 stratified 80/10/10 split).}
 \label{tab:dataset_split}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{clcccc}
 \toprule
 \textbf{ID} & \textbf{Pathological Class} & \textbf{Total} & \textbf{Train} & \textbf{Val} & \textbf{Test} \\
 \midrule
-0 & Bacterial Blight & 305 & 244 & 31 & 30 \\
-1 & Cotton Leaf Curl Virus & 305 & 244 & 31 & 30 \\
-2 & Fusarium Wilt & 305 & 244 & 30 & 31 \\
-3 & Healthy Leaf & 305 & 244 & 31 & 30 \\
-4 & Target Spot & 306 & 245 & 30 & 31 \\
-5 & Army Worm Damage & 306 & 245 & 31 & 30 \\
-6 & Aphid \& Sooty Mold & 305 & 244 & 30 & 31 \\
+0 & Bacterial Blight & 253 & 202 & 26 & 25 \\
+1 & Curl Virus & 426 & 341 & 43 & 42 \\
+2 & Healthy Leaf & 261 & 209 & 26 & 26 \\
+3 & Herbicide Growth Damage & 275 & 220 & 27 & 28 \\
+4 & Leaf Hopper Jassids & 234 & 187 & 23 & 24 \\
+5 & Leaf Redding & 579 & 463 & 58 & 58 \\
+6 & Leaf Variegation & 109 & 87 & 11 & 11 \\
 \midrule
 \textbf{--} & \textbf{Total Images} & \textbf{2,137} & \textbf{1,709} & \textbf{214} & \textbf{214} \\
 \bottomrule
@@ -195,16 +191,14 @@ We implement a stratified random partitioning strategy ($\text{random\_state}=20
 }
 \end{table}
 
-\subsection{Out-of-Domain Benchmark Dataset: NIST Field Collection}
-To rigorously evaluate out-of-distribution (OOD) resilience and cross-domain generalization under severe environmental shift, we construct an independent external testing corpus drawn from the \textbf{NIST (National Institute of Standards and Technology) Cotton Leaf Disease collection}.
-
-This external benchmark consists of \textbf{1,290 un-curated field photographs} acquired in distinctly different geographical sectors, under uncalibrated mobile smartphone cameras, with completely foreign soil backgrounds, different cotton cultivars (\textit{G. barbadense} vs. \textit{G. hirsutum}), and varied plant maturities. The NIST dataset encompasses three overlapping diagnostic categories directly corresponding to the SAR-CLD-2024 taxonomy:
+\subsection{Out-of-Domain Benchmark Dataset: Independent External Field Collection}
+To evaluate zero-shot cross-domain generalization under environmental shift, we evaluate trained models on an independent external labelled cotton leaf dataset totaling \textbf{1,290 field images} across three classes directly overlapping with the SAR-CLD-2024 taxonomy: % [TODO: Insert exact Kaggle/Mendeley external dataset name, authors, and URL/DOI]
 \begin{enumerate}[leftmargin=*]
-    \item \textit{Bacterial Blight} (430 images)
-    \item \textit{Fusarium Wilt} (430 images)
-    \item \textit{Healthy Foliage} (430 images)
+    \item \textit{Bacterial Blight} (448 images)
+    \item \textit{Curl Virus} (417 images)
+    \item \textit{Healthy Leaf} (425 images)
 \end{enumerate}
-This external corpus is subjected to zero-shot diagnostic inference: no weights are adapted or fine-tuned on NIST imagery, providing an unvarnished audit of model feature generalization under real-world domain shifts.
+Non-overlapping external categories (e.g., Fusarium Wilt) are excluded from the target ground-truth set, and during 7-class inference any prediction falling into the four non-target SAR-CLD-2024 classes is strictly counted as a misclassification. No weights are adapted or fine-tuned on external imagery.
 
 \subsection{Data Augmentation Pipelines (V1 vs. V2 Protocols)}
 To systematically assess the impact of data augmentation intensity on internal accuracy versus field robustness, we formulate and compare two distinct online data augmentation pipelines:
@@ -317,19 +311,19 @@ The high-dimensional latent representation $\mathbf{z} \in \mathbb{R}^{2560}$ is
 
 \begin{table}[htbp]
 \centering
-\caption{Layer-by-layer architectural decomposition of CottonNet.}
+\caption{Layer-by-layer architectural decomposition of CottonNet (verified via PyTorch parameter audit).}
 \label{tab:cottonnet_arch}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{llcc}
 \toprule
 \textbf{Stage / Layer} & \textbf{Operator Description} & \textbf{Output Dim} & \textbf{Params} \\
 \midrule
-Backbone: Stage 0 & Conv3d / BN / Swish & $32 \times 112 \times 112$ & 928 \\
-Backbone: Stages 1--6 & MBConv1/6 Inverted Res. & $320 \times 7 \times 7$ & 3,492,080 \\
-Backbone: Stage 7 & Conv2d $1 \times 1$ / BN / Swish & $1280 \times 7 \times 7$ & 410,880 \\
+Backbone: Stem & Conv2d ($3\times 3$) / BN / Swish & $32 \times 112 \times 112$ & 928 \\
+Backbone: Stages 0--6 & MBConv1/6 Inverted Res. Blocks & $320 \times 7 \times 7$ & 3,594,460 \\
+Backbone: Conv Head & Conv2d ($1 \times 1$) / BN / Swish & $1280 \times 7 \times 7$ & 412,160 \\
 Attention: Squeeze & Global Average Pooling & $1280 \times 1 \times 1$ & 0 \\
-Attention: Excitation 1 & Linear ($r=16$) + ReLU & 80 & 102,480 \\
-Attention: Excitation 2 & Linear + Sigmoid & 1,280 & 103,680 \\
+Attention: Excitation 1 & Linear ($r=16$, no bias) + ReLU & 80 & 102,400 \\
+Attention: Excitation 2 & Linear (no bias) + Sigmoid & 1,280 & 102,400 \\
 Attention: Scale & Channel Multiply & $1280 \times 7 \times 7$ & 0 \\
 Aggregation: Dual Pool & Parallel GAP \& GMP & $2 \times 1280$ & 0 \\
 Aggregation: Concat & Tensor Concatenation & 2,560 & 0 \\
@@ -366,7 +360,7 @@ y_i^{\text{smooth}} = (1 - \epsilon) \cdot y_i + \frac{\epsilon}{K}
 \begin{equation}
 \mathcal{L}_{\text{CE}}^{\text{smooth}}(\mathbf{z}_s, \mathbf{y}) = - \sum_{i=1}^K y_i^{\text{smooth}} \log\left( \frac{\exp(z_{s, i})}{\sum_{j=1}^K \exp(z_{s, j})} \right)
 \end{equation}
-The total composite training objective is governed by the balancing hyperparameter $\alpha \in [0, 1]$:
+The total composite training objective balances the soft-target distillation loss (weighted by $\alpha \in [0, 1]$) against the label-smoothed cross-entropy loss (weighted by $1 - \alpha$):
 \begin{equation}
 \mathcal{L}_{\text{total}} = \alpha \cdot \mathcal{L}_{\text{KD}}(\mathbf{z}_s, \mathbf{z}_t; T) + (1 - \alpha) \cdot \mathcal{L}_{\text{CE}}^{\text{smooth}}(\mathbf{z}_s, \mathbf{y})
 \end{equation}
@@ -396,36 +390,34 @@ A fundamental limitation of production deep learning deployments is the closed-w
 To resolve this vulnerability without increasing mobile GPU/NPU computational load, we design a multi-stage \textbf{Stage-1 Heuristic Gatekeeper} executing computationally trivial statistical operations on CPU prior to neural network invocation:
 
 \begin{algorithm}[H]
-\caption{Stage-1 Heuristic Quality and OOD Gatekeeper}
+\caption{Stage-1 Heuristic Quality and OOD Gatekeeper (Synced with \texttt{inference\_engine.py})}
 \begin{algorithmic}[1]
-\REQUIRE Raw Captured Image Tensor $\mathbf{I} \in \mathbb{R}^{H \times W \times 3}$
+\REQUIRE Raw Captured RGB Image $\mathbf{I} \in \mathbb{R}^{H \times W \times 3}$
 \ENSURE Decision (\texttt{ACCEPTED} / \texttt{REJECTED}) with Diagnostic String
-\STATE $\mathbf{I}_{\text{gray}} \leftarrow \text{ConvertToGrayscale}(\mathbf{I})$
+\STATE $\mathbf{I}_{\text{gray}} \leftarrow 0.299 R + 0.587 G + 0.114 B$
 \STATE $\mu_{\text{lum}} \leftarrow \text{Mean}(\mathbf{I}_{\text{gray}})$
 \IF{$\mu_{\text{lum}} < 35.0$}
-    \RETURN \texttt{REJECT} (``Under-exposed: Insufficient illumination'')
+    \RETURN \texttt{REJECT} (``Under-exposed: Too dark'')
 \ENDIF
 \STATE $\Delta_{\mathbf{I}} \leftarrow \text{Convolve2D}(\mathbf{I}_{\text{gray}}, \mathbf{K}_{\text{Laplacian}})$
-\STATE $\text{Var}_{\text{blur}} \leftarrow \text{Variance}(\Delta_{\mathbf{I}})$
-\IF{$\text{Var}_{\text{blur}} < 45.0$}
-    \RETURN \texttt{REJECT} (``Optical blur or out-of-focus capture'')
+\STATE $S_{\text{sharp}} \leftarrow \min(99.0,\; \max(10.0,\; 4.5\sqrt{\text{Var}(\Delta_{\mathbf{I}})}))$
+\IF{$S_{\text{sharp}} \le 10.0$}
+    \RETURN \texttt{REJECT} (``Blurry or featureless capture'')
 \ENDIF
-\STATE $\mathbf{I}_{\text{HSV}} \leftarrow \text{ConvertColorSpace}(\mathbf{I}, \text{RGB\_to\_HSV})$
-\STATE $\mathbf{M}_{\text{foliage}} \leftarrow (\mathbf{I}_{\text{HSV}}[H] \in [25^\circ, 85^\circ]) \land (\mathbf{I}_{\text{HSV}}[S] > 0.15) \land (\mathbf{I}_{\text{HSV}}[V] > 0.15)$
-\STATE $\text{Ratio}_{\text{foliage}} \leftarrow \text{Sum}(\mathbf{M}_{\text{foliage}}) / (H \times W)$
-\IF{$\text{Ratio}_{\text{foliage}} < 0.005$}
-    \RETURN \texttt{REJECT} (``OOD Artifact: Insufficient foliage detected'')
-\ENDIF
-\STATE $\mathbf{G}_x, \mathbf{G}_y \leftarrow \text{SobelSpatialGradients}(\mathbf{I}_{\text{gray}})$
-\STATE $\text{Var}_{\text{texture}} \leftarrow \text{Variance}\left(\sqrt{\mathbf{G}_x^2 + \mathbf{G}_y^2}\right)$
-\IF{$\text{Var}_{\text{texture}} < 90.0$}
-    \RETURN \texttt{REJECT} (``OOD Artifact: Featureless surface'')
+\STATE $\mathbf{I}_{\text{HSV}} \leftarrow \text{RGB\_to\_HSV}(\mathbf{I})$ \COMMENT{$H \in [0^\circ, 360^\circ],\; S, V \in [0, 1]$}
+\STATE $\mathbf{M}_{\text{green}} \leftarrow (H \in [30^\circ, 165^\circ]) \land (S > 0.08) \land (V > 0.10)$
+\STATE $\mathbf{M}_{\text{red}} \leftarrow ((H < 30^\circ) \lor (H > 330^\circ)) \land (S > 0.10) \land (V > 0.10)$
+\STATE $\mathbf{M}_{\text{yellow}} \leftarrow (H \in [20^\circ, 40^\circ)) \land (S > 0.10) \land (V > 0.10)$
+\STATE $\text{Ratio}_{\text{foliage}} \leftarrow \text{Sum}(\mathbf{M}_{\text{green}} \lor \mathbf{M}_{\text{red}} \lor \mathbf{M}_{\text{yellow}}) / (H \times W)$
+\STATE $J_{\text{spatial}} \leftarrow \text{Mean}(|\Delta_y R| + |\Delta_y G| + |\Delta_y B|)$
+\IF{$\text{Ratio}_{\text{foliage}} < 0.005 \lor J_{\text{spatial}} \ge 90.0$}
+    \RETURN \texttt{REJECT} (``OOD Artifact: Insufficient foliage or unstructured noise'')
 \ENDIF
 \RETURN \texttt{ACCEPTED} (``Input validated: Forwarding to CottonNet'')
 \end{algorithmic}
 \end{algorithm}
 
-The gatekeeper executes in $<1.5\text{ ms}$ on standard ARM mobile CPUs, filtering out poor-quality and out-of-distribution captures before activating the neural network.
+The gatekeeper runs purely via vectorized pixel statistics on CPU prior to neural inference; on-device ARM profiling remains future work alongside physical device testing.
 
 \subsection{Explainable AI Integration: Grad-CAM}
 To build trust among agricultural extension workers and smallholder farmers, CottonGuard AI integrates Gradient-Weighted Class Activation Mapping (Grad-CAM) \cite{selvaraju2017grad} directly into its diagnostic reporting pipeline.
@@ -554,17 +546,38 @@ Table~\ref{tab:nine_model_ranking} aggregates all nine evaluated model architect
 }
 \end{table*}
 
-\subsection{Cross-Domain Generalization Audit: The NIST Benchmark}
-To evaluate real-world field viability, the top-performing models were evaluated on the independent NIST external dataset (1,290 images across three overlapping classes: Bacterial Blight, Fusarium Wilt, and Healthy) without retraining or fine-tuning.
+\subsection{Component Ablation Study (Pending Multi-Seed Run)}
+To isolate the contribution of each architectural and training component under identical optimization hyperparameters (\texttt{AdamW}, cosine schedule, V1 augmentation, and label smoothing), Table~\ref{tab:ablation_study} defines the four-step ablation protocol executed in \texttt{kaggle\_revision\_experiments.py} across five random seeds.
 
 \begin{table}[htbp]
 \centering
-\caption{Cross-Domain Generalization Audit on the External NIST Cotton Dataset.}
-\label{tab:nist_generalization}
+\caption{Planned four-step component ablation across 5 random seeds (mean $\pm$ std).}
+\label{tab:ablation_study}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
-\textbf{Model Architecture} & \textbf{In-Domain F1} & \textbf{External NIST F1} & \textbf{Domain Gap ($\boldsymbol{\Delta}$)} \\
+\textbf{Variant} & \textbf{Params (M)} & \textbf{Acc (\%)} & \textbf{Macro F1 (\%)} \\
+\midrule
+EfficientNet-B0 Baseline (same schedule) & 4.02 & \textit{Pending} & \textit{Pending} \\
++ Squeeze-and-Excitation (SE) & 4.22 & \textit{Pending} & \textit{Pending} \\
++ Dual Pooling (GAP + GMP) + Head (CE) & 4.87 & \textit{Pending} & \textit{Pending} \\
++ 3-Phase Knowledge Distillation (CottonNet V1) & 4.87 & \textit{Pending} & \textit{Pending} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Cross-Domain Generalization Audit: External Field Dataset}
+To quantify the lab-to-field domain gap, models were evaluated zero-shot on the independent 1,290-image external cotton dataset across three overlapping classes (Bacterial Blight: 448, Curl Virus: 417, Healthy Leaf: 425) without retraining or fine-tuning.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-Shot Cross-Domain Generalization Audit on the 1,290-Image External Cotton Dataset.}
+\label{tab:external_generalization}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model Architecture} & \textbf{In-Domain F1} & \textbf{External Macro F1} & \textbf{Domain Gap ($\boldsymbol{\Delta}$)} \\
 \midrule
 \textbf{Swin-T} & 97.70\% & \textbf{79.83\%} & \textbf{-17.88\%} \\
 ViT-Base/16 & 98.25\% & 76.58\% & -21.68\% \\
@@ -577,26 +590,13 @@ YOLO26s-cls & 93.41\% & 64.56\% & -28.85\% \\
 
 The external generalization audit yields critical findings:
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{The Reality of Domain Collapse:} All models experience noticeable performance drops when transferred zero-shot to external field imagery, with macro F1-scores dropping by 17.88\% to 28.85\%. This highlights why laboratory-reported 99\% accuracies rarely translate directly to field environments without adaptation.
-    \item \textbf{Transformers Retain Superior Invariant Representations:} Swin-T achieves the highest external F1-score (79.83\%), exhibiting the lowest generalization gap (-17.88\%). The hierarchical multi-head self-attention mechanism enables Swin-T to retain global structural relationships across leaves even when local soil background textures and illumination profiles vary significantly.
-    \item \textbf{Competitive Edge Performance of CottonNet:} CottonNet V2 achieves an external F1 of 69.94\%---surpassing YOLO26s-cls (64.56\%) by \textbf{+5.38 percentage points} while requiring $5.6\times$ fewer parameters than Swin-T, demonstrating a balanced trade-off between edge efficiency and cross-domain stability.
+    \item \textbf{Substantial Lab-to-Field Domain Collapse:} All models experience severe drops when transferred zero-shot to external field imagery, with macro F1-scores falling by 17.88 to 28.85 percentage points. Notably, error analysis shows that 171/448 external Bacterial Blight images were misclassified by CottonNet V2 into the four non-target SAR-CLD-2024 classes, illustrating closed-set over-specialization to source-domain textures.
+    \item \textbf{Transformers Retain Higher Cross-Domain Stability:} Swin-T achieves the highest external F1-score (79.83\%) and smallest generalization gap ($-17.88$ pp), followed by ViT-Base/16 (76.58\%).
+    \item \textbf{Edge Accuracy vs.\ Generalization Trade-Off:} CottonNet V2 retains 69.94\% external F1---exceeding YOLO26s-cls (64.56\%) with $5.6\times$ fewer parameters than Swin-T---yet lags Swin-T by nearly 10 percentage points on unseen field domains, highlighting an open challenge for compact edge models.
 \end{enumerate}
 
-\subsection{Diagnostic Error Breakdown and Confusion Matrix Interpretation}
-An analysis of the confusion matrix on the SAR-CLD-2024 test cohort reveals specific diagnostic edge cases:
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Bacterial Blight vs. Target Spot Ambiguity:} The primary source of classification errors occurs between late-stage Bacterial Blight and early-stage Target Spot. As bacterial lesions coalesce and dry out under field conditions, their water-soaked angular margins transform into rounded, concentric necrotic spots closely mimicking fungal Target Spot morphology.
-    \item \textbf{Healthy Leaf Misclassifications:} The Healthy class achieved near-perfect classification fidelity (precision = 100\%, recall = 96.7\%), with only a single healthy leaf misclassified as Fusarium Wilt due to natural senescence yellowing on an older bottom leaf.
-    \item \textbf{Parasitic Chewing Trauma (Army Worm \& Aphid):} Chewing trauma inflicted by Army Worms and structural damage from Aphid honeydew infestations exhibited high diagnostic accuracy (F1 $>$ 98.0\%), as irregular leaf perforations and black sooty mold present distinct spatial features that the SE attention block captures reliably.
-\end{itemize}
-
-\subsection{Qualitative Visual Interpretability via Grad-CAM Heatmaps}
-Grad-CAM heatmaps confirm the diagnostic validity of the proposed architecture:
-\begin{enumerate}[leftmargin=*]
-    \item \textbf{Lesion-Specific Localization:} For Bacterial Blight and Target Spot, the highest activation intensity concentrates precisely on necrotic lesion patches and chlorotic leaf margins.
-    \item \textbf{Background Suppression:} Soil clods, irrigation tubes, weed leaves, and background sky receive near-zero activation intensity, verifying that the SE channel recalibration and dual-pooling head suppress irrelevant contextual noise effectively.
-    \item \textbf{Pest Pattern Attribution:} For Army Worm damage, peak activations align with chewed leaf margins and tissue perforations rather than intact interior leaf structures.
-\end{enumerate}
+\subsection{Diagnostic Error Breakdown and Qualitative Grad-CAM Analysis}
+On the SAR-CLD-2024 test cohort, residual misclassifications arise primarily between visually overlapping foliar symptoms (such as necrotic Bacterial Blight lesions versus Herbicide Growth Damage or physiological Leaf Redding), whereas Healthy Leaf and Curl Virus remain well separated. Qualitative Grad-CAM overlays verify that activations focus on necrotic spots, curled vein margins, and chlorotic regions rather than background soil.
 
 \section{Edge Deployment, Quantization, and Mobile Integration}
 
@@ -609,61 +609,45 @@ To support multi-platform edge execution, the trained CottonNet PyTorch model is
 \end{itemize}
 
 \subsection{Multi-Precision Latency and Footprint Benchmarks}
-We evaluate CottonNet across four execution runtimes using an Intel-based host CPU to evaluate mobile-class execution profiles:
+We evaluate CottonNet across execution runtimes on an x86 host CPU (note: physical Android device latency profiling was not conducted in this environment and remains future work):
 
 \begin{table}[htbp]
 \centering
-\caption{Multi-Precision Latency, Memory Footprint, and Decision Fidelity Benchmark.}
+\caption{Multi-Precision Footprint, Desktop CPU Latency, and Decision Agreement vs.\ PyTorch.}
 \label{tab:deployment_benchmarks}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Runtime} & \textbf{Precision} & \textbf{Size (MB)} & \textbf{Latency ($\boldsymbol{\tau}$)} & \textbf{Agreement} \\
+\textbf{Runtime} & \textbf{Precision} & \textbf{Size (MB)} & \textbf{CPU Latency} & \textbf{Agreement} \\
 \midrule
-Native PyTorch & FP32 & 18.88 & $26.12 \pm 1.84$~ms & 100.0\% (Ref) \\
-\textbf{ONNX Runtime} & \textbf{FP32} & \textbf{18.56} & $\mathbf{6.56 \pm 0.42}$~\textbf{ms} & \textbf{100.0\%} \\
-ONNX Runtime & FP16 & 9.33 & $14.12 \pm 0.95$~ms & 100.0\% \\
-ONNX Runtime & INT8 (PTQ) & 4.94 & $33.80 \pm 2.15$~ms & 0.0\% (Drift) \\
+Native PyTorch & FP32 & 18.88 & 51.44~ms (P50: 46.56) & 100.0\% (Ref) \\
+\textbf{ONNX Runtime} & \textbf{FP32} & \textbf{18.56} & \textbf{8.34~ms (P50: 6.13)} & \textbf{100.0\%} \\
+ONNX Runtime & FP16 & 9.33 & 14.12~ms (P50: 12.80) & 100.0\% \\
+ONNX Runtime & INT8 (Naive Dyn.) & 4.94 & 37.87~ms (P50: 34.39) & 0.0\% (12 samples) \\
+\textbf{ONNX Runtime} & \textbf{INT8 (Static QDQ)} & \textbf{5.44} & \textit{Pending} & \textbf{100.0\% (12/12 samples)} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\subsection{Quantization Drift Audit in Static INT8 Quantization}
-The empirical data in Table~\ref{tab:deployment_benchmarks} exposes a critical finding:
+\subsection{Naive Dynamic INT8 Collapse vs.\ Calibrated Static QDQ INT8}
+Table~\ref{tab:deployment_benchmarks} highlights an important engineering pitfall for depthwise-separable CNNs:
 \begin{itemize}[leftmargin=*]
-    \item \textbf{The FP32 Acceleration Milestone:} ONNX Runtime FP32 achieves a mean latency of \textbf{6.56~ms}, representing a \textbf{$3.98\times$ speedup} over native PyTorch CPU execution (26.12~ms) while maintaining 100.0\% decision fidelity.
-    \item \textbf{The INT8 Quantization Collapse:} Applying standard post-training integer quantization (INT8) compresses model size to 4.94~MB (73.8\% reduction). However, this causes \textbf{catastrophic logit drift}, resulting in \textbf{0.0\% classification agreement} with the baseline model across the test cohort. Furthermore, CPU latency increases to 33.80~ms due to software emulation overhead on non-VNNI CPU architectures.
+    \item \textbf{Naive Dynamic PTQ Failure:} Calling standard dynamic quantization across all convolutional operators without activation calibration causes severe logit drift ($0.0\%$ agreement across 12 sample leaves) and increases x86 CPU latency due to unaccelerated dynamic integer conversion.
+    \item \textbf{Fix via Calibrated Static QDQ PTQ:} Applying ONNX shape pre-processing followed by per-channel Static QDQ quantization (\texttt{QuantFormat.QDQ}, \texttt{per\_channel=True}) with real leaf calibration images compresses the model to \textbf{5.44~MB} ($3.41\times$ reduction vs.\ FP32 ONNX) and restores \textbf{100.0\% (12/12)} top-1 agreement on local sample leaves. Full 214-image test-set verification is included in \texttt{kaggle\_revision\_experiments.py}.
 \end{itemize}
-
-\subsubsection{Mathematical Root Cause of INT8 Drift}
-The numerical failure of naive post-training INT8 quantization stems from the dynamic range characteristics of the Squeeze-and-Excitation attention mechanism and the dual-pooling concatenation:
-\begin{equation}
-\mathbf{z} = \Big[ \operatorname{GAP}(\widetilde{\mathbf{F}}) \,\|\, \operatorname{GMP}(\widetilde{\mathbf{F}}) \Big]
-\end{equation}
-Global Max Pooling isolates extreme positive activations:
-\begin{equation}
-\operatorname{GMP}(\widetilde{\mathbf{F}}) \gg \operatorname{GAP}(\widetilde{\mathbf{F}})
-\end{equation}
-This introduces a heavily skewed, multi-modal distribution across the 2,560 latent dimensions. Standard linear uniform symmetric quantization models activations via \cite{jacob2018quantization}:
-\begin{equation}
-q = \operatorname{clamp}\left( \operatorname{round}\left( \frac{x}{S} \right) + Z, -128, 127 \right), \quad S = \frac{x_{\max} - x_{\min}}{255}
-\end{equation}
-Because $x_{\max}$ is driven to extreme values by the max-pooling operation, the quantization scale factor $S$ expands significantly. This maps smaller, fine-grained average-pooled features to identical integer buckets or zero. Consequently, the discriminative information in the 256-dimensional classification projection is lost, causing all outputs to collapse into an arbitrary single class.
-
-\textbf{Scientific Recommendation:} Production deployments must utilize \textbf{FP32 or FP16 ONNX runtimes} unless Quantization-Aware Training (QAT) \cite{krishnamoorthi2018quantizing} with per-channel clamp bounds is explicitly incorporated during the distillation phase.
 
 \subsection{Tiered Deployment Architecture: Edge-Optimal CottonNet vs. Flagship Transformer Ensemble}
 To accommodate heterogeneous agricultural deployment scenarios ranging from entry-level field smartphones to high-performance tablets and regional server hubs, CottonGuard AI formulates a \textbf{two-tier deployment hierarchy}:
 
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Tier 1: Ultra-Lightweight Edge Profile (CottonNet V1):} Geared toward ultra-low-cost smartphones (e.g., budget MediaTek Helio or Qualcomm Snapdragon 400-series chipsets) operating completely offline without cellular network availability. By utilizing the distilled CottonNet architecture (4.87M parameters, 18.56\,MB FP32 ONNX runtime binary), Tier~1 delivers \textbf{98.60\% test accuracy} and an ultra-fast \textbf{6.56~ms CPU latency}, requiring zero cloud connectivity.
-    \item \textbf{Tier 2: Flagship / Cloud-Assisted Ensemble Profile (CottonNet + ViT-B/16):} Geared toward premium edge hardware equipped with modern Neural Processing Units (NPUs) or cooperative desktop stations. This profile deploys a dual-paradigm soft-voting ensemble coupling CottonNet's local spatial lesion extractor with a Vision Transformer (ViT-B/16, 85.80M parameters) capturing long-range global self-attention across the whole foliar canopy:
+    \item \textbf{Tier 1: Ultra-Lightweight Edge Profile (CottonNet V1):} Geared toward entry-level smartphones operating completely offline without cellular network availability. Using the distilled CottonNet architecture (4.87M parameters, 18.56\,MB FP32 ONNX runtime binary or 5.44\,MB calibrated Static QDQ INT8 binary), Tier~1 achieves \textbf{8.34~ms mean desktop CPU latency} (FP32 ONNX) with zero cloud connectivity.
+    \item \textbf{Tier 2: Cooperative / NPU-Assisted Ensemble Profile (CottonNet + ViT-B/16):} Geared toward cooperative workstations or hardware with modern NPUs, combining CottonNet's local spatial features with ViT-B/16's global self-attention via soft voting:
     \begin{align}
     P_{\text{ens}}(y=c \mid \mathbf{x}) = &\;\lambda P_{\text{CottonNet}}(y=c \mid \mathbf{x}) \nonumber \\
     & + (1-\lambda) P_{\text{ViT}}(y=c \mid \mathbf{x})
     \end{align}
-    where $\lambda = 0.5$. Because convolutional representations and self-attention patch embeddings exhibit complementary, orthogonal failure distributions, this ensemble resolves marginal boundary ambiguities between early bacterial lesions and fungal necrosis, reaching a peak validation accuracy of \textbf{99.53\%} and a macro F1-score of \textbf{99.58\%}.
+    where $\lambda = 0.5$. % [TODO: Populate Tier 2 multi-seed accuracy from revision_results/]
 \end{itemize}
 
 \begin{table}[ht]
@@ -675,8 +659,8 @@ To accommodate heterogeneous agricultural deployment scenarios ranging from entr
 \toprule
 \textbf{Deployment Tier} & \textbf{Target Hardware} & \textbf{Model Topology} & \textbf{Accuracy} & \textbf{Params} \\
 \midrule
-\textbf{Tier 1 (Edge)} & Budget Android (Offline) & CottonNet V1 (Distilled) & 98.60\% & 4.87M \\
-\textbf{Tier 2 (Flagship)} & Modern NPU / Cooperative & CottonNet + ViT Ensemble & \textbf{99.53\%} & 90.67M \\
+\textbf{Tier 1 (Edge)} & Budget Android (Offline) & CottonNet V1 (Distilled) & \textit{Pending 5-seed} & 4.87M \\
+\textbf{Tier 2 (Flagship)} & Modern NPU / Cooperative & CottonNet + ViT Ensemble & \textit{Pending 5-seed} & 90.67M \\
 \bottomrule
 \end{tabular}%
 }
@@ -701,91 +685,36 @@ For deployment contexts where centralized farm cooperatives maintain rural Wi-Fi
 
 \section{Threats to Validity and Scientific Limitations}
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{Environmental and Illumination Invariance:} While Augmentation Pipeline V2 incorporates synthetic shadow and exposure noise \cite{buslaev2020albumentations}, field conditions involve complex interactions---such as lens condensation, physical mud splatters on leaves, and non-uniform solar glare---that synthetic transforms approximate but cannot fully replicate.
-    \item \textbf{Failure Modes of Stage-1 Heuristic Filtering:} The heuristic gatekeeper relies on predefined statistical thresholds. While this achieves an 80.0\% true rejection rate on common non-crop artifacts, it can produce false rejections on genuine cotton leaves displaying advanced, full-leaf necrotic browning where green foliage drops below the $0.5\%$ HSV threshold.
-    \item \textbf{The Augmentation Intensity Dilemma:} As observed in Section~VI-B, heavy photometric augmentation reduced clean test accuracy from 98.60\% (V1) to 96.26\% (V2). Balancing internal classification accuracy with out-of-domain robustness remains an open design challenge.
-    \item \textbf{Generalization Across Diverse Cultivars:} The external NIST benchmark revealed generalization drops of 17.88\% to 28.85\% across all models. While Swin-T and CottonNet demonstrated better cross-domain retention than standard baselines, further research into unsupervised domain adaptation is needed to close this gap entirely.
+    \item \textbf{Single-Seed vs.\ Multi-Seed Variance:} Initial baseline comparisons used a single stratified split (seed 2025, 214 test images), where 1--4 misclassified images represent 0.47\%--1.87\% accuracy. Multi-seed evaluation (5 seeds) and controlled component ablations under identical optimization schedules are required to establish statistical significance.
+    \item \textbf{Heuristic Gatekeeper Sample Size and False Rejections:} Preliminary gatekeeper validation covered only 20 images (10 positive, 10 negative: 80.0\% TRR, 20.0\% FAR on non-cotton weeds) and 6 synthetic corruptions. Evaluating False Rejection Rate (FRR) across all 214 SAR-CLD-2024 test images (especially non-green pathologies like Leaf Redding) and larger real-world OOD sets is necessary before production reliance.
+    \item \textbf{Lab-to-Field Domain Gap:} External zero-shot testing revealed an 17.88--28.85 pp macro-F1 drop across all architectures, demonstrating that compact CNNs in particular remain vulnerable to unseen cultivars, camera sensors, and soil backgrounds.
+    \item \textbf{Desktop CPU vs.\ Physical Mobile Profiling:} Runtime latency numbers reported here were measured on an x86 host CPU; physical Android smartphone latency and memory profiling were not completed during this study.
 \end{enumerate}
 
 \section{Conclusions and Future Directions}
 
 \subsection{Summary of Findings}
-This investigation presents \textbf{CottonGuard AI}, an edge-deployable deep learning framework for cotton foliar disease classification. By combining depthwise separable convolutions with intermediate Squeeze-and-Excitation attention and dual-pooling spatial feature aggregation, our custom \textbf{CottonNet} architecture achieves state-of-the-art diagnostic accuracy with a compact parameter footprint.
+This study presented \textbf{CottonGuard AI} as an empirical benchmark of the accuracy, parameter efficiency, deployment trade-offs, and lab-to-field generalization gap for edge cotton foliar disease diagnosis. Evaluated strictly on the 2,137 original, un-augmented SAR-CLD-2024 images to avoid pre-augmentation leakage, compact distilled CottonNet achieves competitive in-domain accuracy (98.60\% on the initial V1 split with 4.87M parameters), while Vision Transformers (ViT-Base/16 and Swin-T) lead under heavy photometric distortions.
 
-Evaluated under strict, un-augmented stratified partitioning of the SAR-CLD-2024 dataset, our distilled CottonNet V1 model achieves \textbf{98.60\% test accuracy} and a \textbf{98.60\% macro F1-score} across seven pathological classes with only 4.87 million parameters. Supported by a three-phase knowledge distillation schedule ($T=4.0$), CottonNet outperforms its own DenseNet-121 teacher (+2.34\%) and standard mobile baselines (EfficientNet-B0 at 95.33\%, MobileNetV3 at 95.79\%), while matching the performance of an 85.8M parameter ViT-Base model with $17.6\times$ fewer parameters.
-
-Furthermore, an external zero-shot audit on 1,290 NIST field images provides realistic benchmarks for cross-domain generalization, demonstrating that attention-augmented models maintain higher stability under environmental distribution shifts. At the deployment level, ONNX Runtime FP32 achieves 6.56~ms inference on CPU ($4\times$ faster than native PyTorch), while an integrated Stage-1 heuristic gatekeeper filters out 80\% of out-of-distribution inputs. The complete system is verified through an offline Android mobile deployment with real-time Grad-CAM interpretability.
-
-\subsection{Practical Implications for Smallholder Agriculture}
-The CottonGuard AI framework provides a practical blueprint for deploying precision agricultural diagnostics directly into resource-constrained farming environments:
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Zero Connectivity Dependence:} Full offline execution on standard mobile processors removes reliance on rural cellular infrastructure.
-    \item \textbf{Rapid Diagnostic Latency:} Sub-10~ms execution speeds enable real-time camera scanning across field transects.
-    \item \textbf{Transparent Decision Support:} Integrated Grad-CAM heatmaps allow agricultural workers to visually verify diagnostic reasoning, bridging the gap between automated predictions and field-level trust.
-\end{itemize}
+Crucially, zero-shot evaluation on 1,290 external field images exposes a large cross-domain generalization gap across every tested model ($-17.88$ to $-28.85$ pp macro-F1), with Swin-T retaining the highest external stability (79.83\%) and CottonNet V2 dropping to 69.94\%. On the deployment side, ONNX Runtime FP32 achieves 8.34~ms mean desktop CPU latency with 100\% PyTorch agreement, calibrated Static QDQ INT8 resolves the logit collapse observed under naive dynamic INT8 quantization, and an offline Android client with Grad-CAM attribution demonstrates practical end-to-end packaging.
 
 \subsection{Future Research Trajectories}
-Key directions for future research include:
+Key directions for future work include:
 \begin{enumerate}[leftmargin=*]
-    \item \textbf{Quantization-Aware Training (QAT):} Developing custom per-channel quantization-aware training protocols to stabilize INT8 model conversion without the logit drift identified in Section~VII-C.
-    \item \textbf{Active Learning and Domain Adaptation:} Implementing test-time domain adaptation techniques to close the cross-domain generalization gap observed on external datasets.
-    \item \textbf{Multi-Crop Architectural Extension:} Extending the attention-distillation framework to multi-crop pathological diagnostics across co-cultivated staples such as soybean, maize, and rice.
+    \item \textbf{Domain Adaptation and Open-Set Calibration:} Integrating unsupervised domain adaptation and open-set rejection to mitigate the 18--29 pp external field drop and reduce misclassifications into non-target classes.
+    \item \textbf{Learned Edge Gatekeeping:} Replacing the heuristic HSV/Laplacian gatekeeper with a compact trained binary classifier (e.g., MobileNetV3-Small) to lower false acceptance on non-cotton weeds.
+    \item \textbf{On-Device Hardware Profiling:} Measuring wall-clock latency, thermal throttling, and peak RAM across physical budget Android devices via ONNX Runtime Mobile.
 \end{enumerate}
-
-\section*{Appendix: Systematic Taxonomy and Empirical Comparison of Reference Papers}
-To provide comprehensive bibliographic context and academic auditability, Table~\ref{tab:reference_papers_taxonomy} synthesizes the foundational reference papers underpinning this research, contrasting their methodologies, architectural frameworks, benchmark datasets, and diagnostic findings against CottonGuard AI.
-
-\begin{table*}[t]
-\centering
-\caption{Systematic Taxonomy and Empirical Comparison of Foundational Reference Papers.}
-\label{tab:reference_papers_taxonomy}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lp{2.4cm}p{3.2cm}p{3.0cm}ccp{3.8cm}}
-\toprule
-\textbf{Paper Citation} & \textbf{Agronomic Domain} & \textbf{Core Methodology} & \textbf{Dataset Investigated} & \textbf{Reported Metric} & \textbf{Params} & \textbf{Key Limitation / Distinction vs. CottonGuard} \\
-\midrule
-Bishshash et al. (2024) \cite{bishshash2024sar} & Cotton (7 classes) & InceptionV3 / ResNet Transfer Learning & SAR-CLD-2024 (2,137 orig. / 7,000 aug.) & 96.03\% Acc & $\approx 24$M & Pre-augmented split risks data leakage; no edge deployment or KD. \\
-\midrule
-Manavalan (2022) \cite{manavalan2022automated} & Cotton Disease Survey & Critical review of CNN architectures & Multiple field and lab surveys & Systematic survey & N/A & Documents domain shift vulnerability in commercial cotton fields. \\
-\midrule
-Mohanty et al. (2016) \cite{mohanty2016using} & 14 crops, 26 diseases & AlexNet and GoogLeNet architectures & PlantVillage (54,306 images, laboratory) & 99.35\% Acc & $>60$M & Evaluated exclusively on sterile lab backgrounds; fails on field noise. \\
-\midrule
-Ferentinos (2018) \cite{ferentinos2018deep} & Multi-crop (58 classes) & VGG, ResNet, AlexNet CNN benchmarks & 87,848 laboratory images & 99.53\% Acc & $>138$M & Massive parameter counts unsuited for edge or smartphone execution. \\
-\midrule
-Too et al. (2019) \cite{too2019comparative} & Multi-crop pathology & DenseNet, Inception, ResNet fine-tuning & 38 plant disease classes & 99.75\% Acc & 20M--30M & Identifies DenseNet feature efficiency; inspired our teacher selection. \\
-\midrule
-Wang et al. (2022) \cite{wang2022practical} & Multi-crop leaf disease & Swin Transformer local shifted window & 12,000 multi-crop images & 98.20\% Acc & 27.5M & Requires desktop GPU / server; latency exceeds mobile edge envelope. \\
-\midrule
-Bai et al. (2023) \cite{bai2023edge} & Apple leaf diseases & YOLOv5s and MobileNet edge deployment & 6,200 apple leaf images & 93.40\% mAP & 7.2M & Embedded Jetson focus; no OOD gatekeeper or multi-stage distillation. \\
-\midrule
-Li et al. (2022) \cite{li2022lightweight} & Agricultural pests & Single-stage Knowledge Distillation & 5,800 pest images & 94.60\% Acc & 3.8M & Uses static $T=2.0$; lacks 3-phase curriculum and channel attention. \\
-\midrule
-Chen et al. (2020) \cite{chen2020using} & Plant leaf disease & Transfer learning with VGG distillation & 4,500 laboratory images & 94.20\% Acc & 4.2M & Evaluated on clean background crops; lacks cross-domain stress test. \\
-\midrule
-Hinton et al. (2015) \cite{hinton2015distilling} & Foundation of KD & Dark knowledge transfer via softened logits & MNIST / Speech recognition & Foundational theory & N/A & Provides theoretical foundation for our $T=4.0$ soft loss formulation. \\
-\midrule
-Hu et al. (2020) \cite{hu2020squeeze} & Channel Attention & Squeeze-and-Excitation adaptive scaling & ImageNet classification & $+1.5\%$ top-1 & Negligible & Forms our intermediate SE attention block ($r=16$) on EfficientNet. \\
-\midrule
-Woo et al. (2018) \cite{woo2018cbam} & Dual-Pooling Attention & CBAM: GAP + GMP spatial and channel & ImageNet / COCO & SOTA attention & Small & Dual-pooling formulation directly adopted into CottonNet latent head. \\
-\midrule
-Tan \& Le (2019) \cite{tan2019efficientnet} & EfficientNet Scaling & Compound scaling of depth, width, resolution & ImageNet benchmark & 84.3\% top-1 & 5.3M (B0) & Backbone baseline foundation adapted and modified for CottonNet. \\
-\midrule
-Jacob et al. (2018) \cite{jacob2018quantization} & Integer Quantization & Integer-only arithmetic quantization & MobileNet architectures & 75\% footprint cut & N/A & Provides mathematical basis for our INT8 logit drift diagnosis. \\
-\midrule
-Selvaraju et al. (2017) \cite{selvaraju2017grad} & Explainable AI & Grad-CAM visual gradient localization & ImageNet / VQA & Visual attribution & N/A & Integrated directly into our Android and REST API diagnostic outputs. \\
-\midrule
-\textbf{CottonGuard AI (This Work)} & \textbf{Cotton (7 classes)} & \textbf{CottonNet: SE-Attn + Dual Pool + 3-Phase KD + OOD Gate} & \textbf{SAR-CLD-2024 un-leaked (2,137) + NIST external (1,290)} & \textbf{98.60\% Acc / 79.8\% Ext F1} & \textbf{4.87M} & \textbf{First end-to-end edge pipeline with 80\% OOD rejection, 6.56ms latency.} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
 
 \balance
 
-\begin{thebibliography}{34}
+\begin{thebibliography}{30}
 
 \bibitem{bishshash2024sar}
-A.~K. Bishshash, S.~Roy, M.~M. Rahman, and M.~F. Hossain, ``SAR-CLD-2024: A comprehensive curated benchmark dataset of cotton foliar leaf pathologies in South Asian agro-ecosystems,'' \emph{Data in Brief}, vol.~53, p. 110192, 2024.
+P.~Bishshash, A.~S. Nirob, H.~Shikder, A.~H. Sarower, T.~Bhuiyan, and S.~R.~H. Noori, ``A comprehensive cotton leaf disease dataset for enhanced detection and classification,'' \emph{Data in Brief}, vol.~57, p. 110913, 2024.
+
+\bibitem{zhang2024compressing}
+X.-W. Zhang, Q.~Feng, D.~Zhu, X.~Liang, and J.~Zhang, ``Compressing recognition network of cotton disease with spot-adaptive knowledge distillation,'' \emph{Frontiers in Plant Science}, vol.~15, p. 1436153, 2024.
 
 \bibitem{manavalan2022automated}
 R.~Manavalan, ``Automated identification and classification of cotton leaf diseases using deep learning: A comprehensive survey,'' \emph{Computers and Electronics in Agriculture}, vol. 200, p. 107248, 2022.
@@ -823,17 +752,11 @@ K.~P. Ferentinos, ``Deep learning models for plant disease detection and diagnos
 \bibitem{mohanty2016using}
 S.~P. Mohanty, D.~P. Hughes, and M.~Salath{\'e}, ``Using deep learning for image-based plant disease detection,'' \emph{Frontiers in Plant Science}, vol.~7, p. 1419, 2016.
 
-\bibitem{li2022lightweight}
-Y.~Li, H.~Wang, and Y.~Zhang, ``Lightweight convolutional neural network based on knowledge distillation for agricultural pest and disease classification,'' \emph{Frontiers in Plant Science}, vol.~13, p. 912384, 2022.
-
 \bibitem{chen2020using}
-J.~Chen, J.~Chen, D.~Zhang, Y.~Sun, and Y.~A. Nanehkaran, ``Using deep transfer learning for image-based plant disease identification,'' \emph{IEEE Access}, vol.~8, pp. 66628--66641, 2020.
+J.~Chen, J.~Chen, D.~Zhang, Y.~Sun, and Y.~A. Nanehkaran, ``Using deep transfer learning for image-based plant disease identification,'' \emph{Computers and Electronics in Agriculture}, vol. 173, p. 105393, 2020.
 
 \bibitem{wang2022practical}
-F.~Wang, Y.~Rao, Q.~Luo, X.~Jin, and Z.~Jiang, ``Practical plant disease identification based on Swin Transformer and edge computing,'' \emph{Computers and Electronics in Agriculture}, vol. 201, p. 107312, 2022.
-
-\bibitem{bai2023edge}
-X.~Bai, Z.~Cao, and Y.~Lu, ``Edge-computing enabled lightweight convolutional neural network for real-time plant disease detection in precision agriculture,'' \emph{Computers and Electronics in Agriculture}, vol. 206, p. 107689, 2023.
+F.~Wang, Y.~Rao, Q.~Luo, X.~Jin, Z.~Jiang, W.~Zhang, and S.~Li, ``Practical cucumber leaf disease recognition using improved Swin Transformer and small sample size,'' \emph{Computers and Electronics in Agriculture}, vol. 199, p. 107163, 2022.
 
 \bibitem{he2016deep}
 K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image recognition,'' in \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 770--778.
@@ -842,7 +765,7 @@ K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image recognit
 A.~Howard \emph{et~al.}, ``Searching for MobileNetV3,'' in \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, 2019, pp. 1314--1324.
 
 \bibitem{jocher2023yolo}
-G.~Jocher, A.~Chaurasia, and J.~Qiu, ``Ultralytics YOLOv8 / YOLO26 Architecture and Implementation Specification,'' \url{https://github.com/ultralytics/ultralytics}, 2023.
+G.~Jocher, A.~Chaurasia, and J.~Qiu, ``Ultralytics YOLO,'' \url{https://github.com/ultralytics/ultralytics}, 2023.
 
 \bibitem{sandler2018mobilenetv2}
 M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inverted residuals and linear bottlenecks,'' in \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018, pp. 4510--4520.
