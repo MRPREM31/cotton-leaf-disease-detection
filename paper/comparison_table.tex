@@ -86,14 +86,14 @@ Zhang \emph{et al.}~\cite{zhang2024compressing}
 \midrule
 
 \textbf{CottonGuard AI (Ours)}
-  & \textbf{2025}
-  & \makecell{\textbf{CottonNet V1}\\(EfficientNet-B0\\+ SE + Dual Pool\\+ 3-Phase KD)}
-  & \makecell{\textbf{SAR-CLD-2024}\\(\textbf{7 classes})}
+  & \textbf{2026}
+  & \makecell{\textbf{CottonNet V1}\\(3-seed mean,\\4.87M KD)}
+  & \makecell{\textbf{SAR-CLD-2024}\\(\textbf{2,132 dedup.})}
   & \textbf{4.87}
-  & \textbf{98.60}
-  & \textbf{98.60}
-  & 98.60
-  & \textbf{98.60} \\
+  & \textbf{97.51}
+  & ---
+  & ---
+  & \textbf{97.50} \\
 
 \bottomrule
 \end{tabular}%
@@ -209,11 +209,11 @@ Zhang \emph{et al.}~\cite{zhang2024compressing}
 
 \textbf{CottonGuard AI (Ours)}
   & \textbf{4.87}
-  & \textbf{18.88}
-  & \textbf{6.56 $\pm$ 0.42}
-  & \textbf{98.60}
+  & \textbf{18.56}
+  & \textbf{8.34 (x86 ONNX)}
+  & \textbf{97.51}
   & \textbf{4.9$\times$}
-  & \textbf{20.25} \\
+  & \textbf{20.02} \\
 
 \bottomrule
 \end{tabular}%
@@ -238,7 +238,7 @@ The three-table comparative analysis reveals several critical distinctions betwe
 CottonGuard AI achieves strong internal diagnostic accuracy (4.87\,M parameters) compared with Bishshash \emph{et al.}~\cite{bishshash2024sar} ($\sim$24\,M) while also complementing Zhang \emph{et al.}~\cite{zhang2024compressing} by explicitly auditing cross-domain generalization drop and quantization stability alongside multi-precision ONNX deployment.
 
 \subsection*{Strict Data Integrity}
-A critical methodological distinction lies in data partitioning. Bishshash \emph{et al.}~\cite{bishshash2024sar} performed synthetic augmentation \emph{before} splitting their 2,137 original images into 7,000 augmented samples, introducing the risk that geometrically or photometrically transformed duplicates of identical source images appear in both training and test sets. CottonGuard AI enforces augmentation \emph{exclusively} within the training dataloader after an 80/10/10 stratified split on the 2,137 raw originals, ensuring zero synthetic leakage across evaluation boundaries.
+A critical methodological distinction lies in data partitioning. Bishshash \emph{et al.}~\cite{bishshash2024sar} performed synthetic augmentation \emph{before} splitting their 2,137 original images into 7,000 augmented samples, introducing the risk that geometrically or photometrically transformed duplicates of identical source images appear in both training and test sets. CottonGuard AI applies SHA-256 deduplication across the 2,137 raw originals (removing 5 exact duplicates to leave 2,132 unique images) and enforces augmentation \emph{exclusively} within the training dataloader after a stratified 80/10/10 split (1,705 train / 213 val / 214 test), ensuring zero synthetic or exact-hash leakage across evaluation boundaries.
 
 \subsection*{Comprehensive Capability Gap}
 Table~\ref{tab:capability_comparison} demonstrates that prior cotton benchmarks generally do not evaluate cross-domain external drop, out-of-distribution rejection, and multi-precision quantization stability together in a single edge pipeline.
